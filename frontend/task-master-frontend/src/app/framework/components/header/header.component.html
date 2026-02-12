@@ -1,6 +1,10 @@
 <div class="mainHeader">
   <div class="navElement"
     *ngFor="let element of navElements">
-    {{element}}
+    <a
+      [routerLink]="element"
+    >
+      {{element}}
+    </a>
   </div>
 </div>    

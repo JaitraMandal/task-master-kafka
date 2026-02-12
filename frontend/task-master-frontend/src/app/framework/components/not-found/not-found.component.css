@@ -1,0 +1,16 @@
+h1 {
+  margin: 0px;
+}
+
+h1 {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.mainBody {
+  height: calc(100% - 80px);
+}
