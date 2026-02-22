@@ -7,12 +7,18 @@ import { RouterModule } from '@angular/router';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './header.component.html',
-  styleUrl: './header.component.css'
+  styleUrl: './header.component.css',
 })
 export class HeaderComponent implements OnInit{
   public navElements : string[] = [];
 
-  ngOnInit(): void {
-    this.navElements = ["Home", "Add A Task"];
+  constructor(
+   
+  ){
+
   }
+  
+  ngOnInit(): void {
+    this.navElements = ["Home",];
+  }  
 }
