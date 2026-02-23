@@ -1,5 +1,16 @@
-<div class="mainBody">
-  <mat-dialog-actions >
-    <button mat-button (click)="openCreateTaskDialog()">Create A New Task</button>    
-  </mat-dialog-actions>
+<div class="mainBody">  
+  <div class="buttonLine">   
+      <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Create</button>    
+      <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Clone</button>    
+      <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Edit</button>    
+      <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Delete</button>    
+      <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Reload</button>   
+  </div>
+  <div class="taskContainer">
+    <div class="taskList">
+
+    </div>
+    <div class="taskDetails">
+      
+  </div>
 </div>

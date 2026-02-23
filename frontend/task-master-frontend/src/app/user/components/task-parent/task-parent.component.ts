@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { AddEditTaskDialogComponent } from '../../dialogs/add-edit-task-dialog/add-edit-task-dialog.component';
 import { MatDialog, MatDialogActions } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-task-parent',
   standalone: true,
-  imports: [MatDialogActions],
+  imports: [MatButtonModule],
   templateUrl: './task-parent.component.html',
   styleUrl: './task-parent.component.css',
 })

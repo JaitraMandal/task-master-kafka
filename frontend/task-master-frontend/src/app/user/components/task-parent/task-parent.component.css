@@ -1,3 +1,29 @@
-.mainBody{
+.mainBody {
   height: calc(100% - 80px);
+  display: grid;
+  grid-template-rows: 25px auto;
+}
+
+.taskContainer {
+  display: grid;
+  grid-template-columns: 75% 25%;
+}
+.taskList{
+  border-right: 1px solid rgb(38, 77, 63);
+}
+
+::ng-deep button.create-btn {
+  height: 20px;
+  width: 10px;
+  margin-right: 5px;
+  background: rgb(238, 248, 238) !important;
+  color: rgb(38, 77, 63) !important;
+}
+
+.buttonLine {
+  display: flex;
+  flex-direction: row;
+  background: rgb(74, 152, 124);
+  justify-content: flex-end;
+  align-items: center;
 }
