@@ -7,6 +7,7 @@ const bodyParser = require('body-parser');
 //importing the user defined dependences
 const connectDB = require('./db');
 const authRouter = require('./routes/authRouter');
+const taskRouter = require('./routes/taskRouter');
 
 //making the app and defining the port to be used
 const app = express();
@@ -22,11 +23,7 @@ connectDB();
 
 //using the user defined dependencies
 app.use("/Api/Auth", authRouter);
-
-
-
-
-
+app.use("/Api/Task", taskRouter);
 
 
 app.listen(PORT, () =>{
