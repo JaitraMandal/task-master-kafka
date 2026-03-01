@@ -1,17 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AddEditTaskDialogComponent } from '../../dialogs/add-edit-task-dialog/add-edit-task-dialog.component';
 import { MatDialog, MatDialogActions } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { TaskService } from '../../services/task.service';
+import { TaskDTO } from '../../models/TaskDTO';
 
 @Component({
   selector: 'app-task-parent',
   standalone: true,
   imports: [MatButtonModule],
+  providers: [TaskService],
   templateUrl: './task-parent.component.html',
   styleUrl: './task-parent.component.css',
 })
-export class TaskParentComponent {
-  constructor(private dialog: MatDialog) {}
+export class TaskParentComponent implements OnInit{
+  public allTasks: TaskDTO[] = [];
+
+  constructor(
+    private dialog: MatDialog,
+    private taskService: TaskService,
+  ) {}
+
+  ngOnInit(): void {
+    //this.fetchAllTasks();
+  }
+
+  private fetchAllTasks(): void {
+    this.taskService.getAllTasks().subscribe((res: TaskDTO[]) => {
+      this.allTasks = res;
+    });
+  }
 
   //open the create task dialog and get necessary details from the user
   public openCreateTaskDialog(): void {

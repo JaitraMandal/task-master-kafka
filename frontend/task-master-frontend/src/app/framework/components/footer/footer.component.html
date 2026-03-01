@@ -1,6 +1,6 @@
 <div class="mainFooter">
   <div class="footerElement"
     *ngFor="let element of footerElements">
-    <a [routerLink]="element">{{element}}</a>    
+    <a [routerLink]="element.routeString">{{element.routeLabel}}</a>    
   </div>
 </div>    

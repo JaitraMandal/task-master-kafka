@@ -10,7 +10,7 @@ import { RouterModule } from '@angular/router';
   styleUrl: './header.component.css',
 })
 export class HeaderComponent implements OnInit{
-  public navElements : string[] = [];
+  public navElements : any[] = [];
 
   constructor(
    
@@ -19,6 +19,9 @@ export class HeaderComponent implements OnInit{
   }
   
   ngOnInit(): void {
-    this.navElements = ["Home",];
+    this.navElements = [{
+      routeLabel: 'Home',
+      routeString: 'home'
+    },];
   }  
 }

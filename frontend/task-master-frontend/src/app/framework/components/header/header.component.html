@@ -2,9 +2,9 @@
   <div class="navElement"
     *ngFor="let element of navElements">
     <a
-      [routerLink]="element"      
+      [routerLink]="element.routeString"      
     >
-      {{element}}
+      {{element.routeLabel}}
     </a>
   </div>
 </div>    

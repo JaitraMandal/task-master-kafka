@@ -10,9 +10,10 @@ import { RouterModule } from '@angular/router';
   styleUrl: './footer.component.css',
 })
 export class FooterComponent implements OnInit {
-  public footerElements : string[] = [];
+  public footerElements : any[] = [];
 
   ngOnInit(): void {
-    this.footerElements = ['About Us', 'Contact Us'];
+    this.footerElements = [{routeLabel : 'About Us', routeString: 'about-us'},
+      {routeLabel : 'Contact Us', routeString: 'contact-us'},];
   }
 }

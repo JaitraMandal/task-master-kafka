@@ -17,19 +17,19 @@ export const routes: Routes = [
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {
-    path: 'Home',
+    path: 'home',
     component: TaskParentComponent,
     title: 'Home Page',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {
-    path: 'About Us',
+    path: 'about-us',
     component: AboutUsComponent,
     title: 'About Us',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {
-    path: 'Contact Us',
+    path: 'contact-us',
     component: ContactUsComponent,
     title: 'Contact Us',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
