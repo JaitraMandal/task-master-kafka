@@ -1,4 +1,4 @@
-import { TaskStateEnum } from '../constants/UserEnums';
+import { TaskStateEnum } from '../constants/TaskStateEnum';
 import { UserDTO } from './UserDTO';
 
 export class TaskDTO {

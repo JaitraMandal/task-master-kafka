@@ -22,7 +22,7 @@ export class TaskParentComponent implements OnInit{
   ) {}
 
   ngOnInit(): void {
-    //this.fetchAllTasks();
+    this.fetchAllTasks();
   }
 
   private fetchAllTasks(): void {
