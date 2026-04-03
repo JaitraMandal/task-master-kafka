@@ -4,15 +4,28 @@
     <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Clone</button>
     <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Edit</button>
     <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Delete</button>
-    <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Reload</button>
+    <button mat-raised-button class="create-btn" (click)="onClickReloadButton()">Reload</button>
   </div>
   <div class="taskContainer">
     <div class="taskList">
-
+      <mat-card class="task-card" appearance="outlined" *ngFor="let task of allTasks; index as i">
+        <mat-card-header>
+          <div mat-card-avatar class="task-image"></div>
+          <mat-card-title>Task Name: {{task.name}}</mat-card-title>
+          <mat-card-subtitle></mat-card-subtitle>
+        </mat-card-header>
+        <img mat-card-image src="">
+        <mat-card-content>  
+          <p>Deadline: {{task.deadline}}</p>        
+        </mat-card-content>
+        <mat-card-actions>
+          <button matButton>B1</button>
+          <button matButton>B2</button>
+        </mat-card-actions>
+      </mat-card>
     </div>
     <div class="taskDetails">
 
     </div>
   </div>
-  <!-- <h1>Hello World</h1> -->
 </div>
