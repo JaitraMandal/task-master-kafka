@@ -17,6 +17,7 @@ import { NgFor } from "../../../../../node_modules/@angular/common";
 })
 export class TaskParentComponent implements OnInit{
   public allTasks: TaskDTO[] = [];
+  public selectedTask: TaskDTO = new TaskDTO();
 
   constructor(
     private dialog: MatDialog,
@@ -28,14 +29,23 @@ export class TaskParentComponent implements OnInit{
   }
 
   private fetchAllTasks(): void {
+    this.allTasks = [];
     this.taskService.getAllTasks().subscribe((res: TaskDTO[]) => {
-      this.allTasks = res;
+      res.forEach(element => {
+        this.allTasks.push(new TaskDTO(element));
+      });
+      this.selectedTask = this.allTasks[0];
     });
-  }
+  } 
 
   //refresh the task data object
   public onClickReloadButton(): void {
     this.fetchAllTasks();
+  }
+
+  //handle click events on the card
+  public onClickTaskCard(e: any): void{
+    this.selectedTask = e;
   }
 
   //open the create task dialog and get necessary details from the user

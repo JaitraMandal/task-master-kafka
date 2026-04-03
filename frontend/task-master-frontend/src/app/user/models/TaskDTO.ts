@@ -7,15 +7,21 @@ export class TaskDTO {
   user: UserDTO;
   description: string;
   state: TaskStateEnum;
-  deadline: Date;
+  deadline: string;
 
   constructor(obj?: any) {
     obj = obj || {};
-    this.id = obj?.id || -1;
+    this.id = obj?._id || -1;
     this.name = obj?.name || '';
-    this.user = obj?.user || {};
+    this.user = new UserDTO(obj?.user) || {};
     this.description = obj?.description || '';
     this.state = obj?.state || -1;
-    this.deadline = obj?.deadline || null;
+    this.deadline =
+      new Date(obj?.deadline).toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }) || 'Invalid Date!';
   }
 }
