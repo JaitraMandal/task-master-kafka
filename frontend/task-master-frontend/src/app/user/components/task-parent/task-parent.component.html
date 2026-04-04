@@ -1,10 +1,12 @@
 <div class="mainBody">
   <div class="buttonLine">
-    <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Create</button>
-    <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Clone</button>
-    <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Edit</button>
-    <button mat-raised-button class="create-btn" (click)="openCreateTaskDialog()">Delete</button>
-    <button mat-raised-button class="create-btn" (click)="onClickReloadButton()">Reload</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate" (click)="openCreateTaskDialog()">Create</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate" (click)="openCreateTaskDialog()">Clone</button>
+    <button mat-raised-button *ngIf="!allowUpdate" class="create-btn" (click)="onClickEditButton()">Edit</button>
+    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickSaveButton()">Save</button>
+    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickRevertButton()">Revert</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate" (click)="openCreateTaskDialog()">Delete</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate" (click)="onClickReloadButton()">Reload</button>
   </div>
   <div class="taskContainer">
     <div class="taskList">
@@ -19,7 +21,29 @@
       </mat-card>
     </div>
     <div class="taskDetails">
-
+      <form class="task-detail-form">
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Task Name</mat-label>
+          <input matInput [disabled]="!allowUpdate" [value]="selectedTask.name">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>User</mat-label>
+          <input matInput [disabled]="!allowUpdate" [value]="selectedTask.user.username">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Description</mat-label>
+          <textarea matInput cdkTextareaAutosize cdkAutosizeMinRows="4"
+            cdkAutosizeMaxRows="10"[disabled]="!allowUpdate" [value]="selectedTask.description"></textarea>           
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>State</mat-label>
+          <input matInput [disabled]="!allowUpdate" [value]="selectedTask.state">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Deadline</mat-label>
+          <input matInput [disabled]="!allowUpdate" [value]="selectedTask.deadline">
+        </mat-form-field>
+      </form>
     </div>
-  </div>
-</div>
+    </div>
+    </div>

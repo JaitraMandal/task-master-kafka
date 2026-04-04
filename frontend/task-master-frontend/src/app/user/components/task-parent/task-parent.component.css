@@ -16,7 +16,7 @@
   flex-wrap: wrap;
   align-content: flex-start;
   justify-content: space-around;
- 
+
 }
 
 .task-card {
@@ -27,14 +27,28 @@
   color: #dbecea;
 }
 
-.task-title{
+.task-title {
   font-family: cursive;
   font-size: medium;
 }
 
-.task-deadline{
+.task-deadline {
   font-family: cursive;
   font-size: small;
+}
+
+.task-detail-form {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+}
+
+.task-detail-form-field {
+  width: stretch;
+  margin: 5px;
 }
 
 ::ng-deep button.create-btn {

@@ -5,12 +5,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService } from '../../services/task.service';
 import { TaskDTO } from '../../models/TaskDTO';
 import { MatCardModule } from '@angular/material/card';
-import { NgFor } from "../../../../../node_modules/@angular/common";
+import { NgFor, NgIf } from "../../../../../node_modules/@angular/common";
+import { FormsModule } from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatFormFieldModule} from '@angular/material/form-field';
 
 @Component({
   selector: 'app-task-parent',
   standalone: true,
-  imports: [MatButtonModule, MatCardModule, NgFor],
+  imports: [MatButtonModule, MatCardModule, NgFor, FormsModule, MatInputModule, MatFormFieldModule, NgIf],
   providers: [TaskService],
   templateUrl: './task-parent.component.html',
   styleUrl: './task-parent.component.css',
@@ -18,6 +21,8 @@ import { NgFor } from "../../../../../node_modules/@angular/common";
 export class TaskParentComponent implements OnInit{
   public allTasks: TaskDTO[] = [];
   public selectedTask: TaskDTO = new TaskDTO();
+
+  public allowUpdate: boolean= false;
 
   constructor(
     private dialog: MatDialog,
@@ -41,6 +46,18 @@ export class TaskParentComponent implements OnInit{
   //refresh the task data object
   public onClickReloadButton(): void {
     this.fetchAllTasks();
+  }
+
+  public onClickEditButton(): void {
+    this.allowUpdate = true;
+  }
+
+  public onClickSaveButton(): void {
+    this.allowUpdate = false;
+  }
+
+  public onClickRevertButton(): void {
+    this.allowUpdate = false;
   }
 
   //handle click events on the card
