@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService } from '../../services/task.service';
 import { TaskDTO } from '../../models/TaskDTO';
 import { MatCardModule } from '@angular/material/card';
-import { NgFor, NgIf } from "../../../../../node_modules/@angular/common";
+import { NgFor, NgIf, NgClass } from "../../../../../node_modules/@angular/common";
 import { FormsModule } from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -13,7 +13,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 @Component({
   selector: 'app-task-parent',
   standalone: true,
-  imports: [MatButtonModule, MatCardModule, NgFor, FormsModule, MatInputModule, MatFormFieldModule, NgIf],
+  imports: [MatButtonModule, MatCardModule, NgFor, FormsModule, MatInputModule, MatFormFieldModule, NgIf, NgClass],
   providers: [TaskService],
   templateUrl: './task-parent.component.html',
   styleUrl: './task-parent.component.css',
@@ -58,6 +58,14 @@ export class TaskParentComponent implements OnInit{
 
   public onClickRevertButton(): void {
     this.allowUpdate = false;
+  }
+
+  public onClickDeleteButton(): void {
+    this.taskService.deleteTaskByTaskId(this.selectedTask.id).subscribe((res: boolean) => {
+      if(res){
+        this.fetchAllTasks();
+      }
+    });
   }
 
   //handle click events on the card
