@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const TaskStateEnum = require('../constants/TaskEnum');
 
 const TaskSchema = new mongoose.Schema({
+  _id: mongoose.SchemaTypes.ObjectId,
   name: String,
   user: {
     type: mongoose.Schema.Types.ObjectId,
