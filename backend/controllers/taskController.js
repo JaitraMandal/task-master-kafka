@@ -1,29 +1,68 @@
-const { default: mongoose } = require('mongoose');
-const Task = require('../models/Task');
-const User = require('../models/User'); 
+const { default: mongoose } = require("mongoose");
+const Task = require("../models/Task");
+const User = require("../models/User");
 
 exports.GetAllTasks = async (req, res) => {
   try {
-    const allTasks = await Task.find().populate('user');
+    const allTasks = await Task.find().populate("user");
     res.status(200).json(allTasks);
   } catch (error) {
-    res.status(500).json({ message: error.message });   
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.CreateNewTask = async (req, res) => {
+  try {
+    console.log(req.body);
+    //res.status(200).json({aaaa});
+    // let idTobeDeleted = new mongoose.Types.ObjectId(req.body.task);
+    // let phoneToDelete = Task.findById(idTobeDeleted);
+    // if(phoneToDelete == null){
+    //   return res.status(404).json(false);
+    // }
+    // else{
+    //   await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) =>{
+    //     res.status(200).json(deletedItem != null);
+    //   });
+    // }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.ModifyTask = async (req, res) => {
+  try {
+    let idToModify = new mongoose.Types.ObjectId(req.body.editedTask._id);
+    let taskToMoidfy = req.body.editedTask;
+
+    if (typeof taskToMoidfy.user === "object") {
+      taskToMoidfy.user = taskToMoidfy.user._id || taskToMoidfy.user.id; 
+    }
+    const modifiedTask = await Task.findByIdAndUpdate(
+      idToModify,
+      taskToMoidfy,
+      { new: true },
+    );
+
+    if (!modifiedTask) res.status(404).json({ message: "Task not found!" });
+    else res.status(200).json(modifiedTask);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
 exports.DeleteTaskByTaskId = async (req, res) => {
   try {
     let idTobeDeleted = new mongoose.Types.ObjectId(req.body.taskId);
-    let phoneToDelete = Task.findById(idTobeDeleted);
-    if(phoneToDelete == null){
+    let taskToDelete = Task.findById(idTobeDeleted);
+    if (taskToDelete == null) {
       return res.status(404).json(false);
-    }
-    else{
-      await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) =>{
+    } else {
+      await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) => {
         res.status(200).json(deletedItem != null);
       });
-    }    
+    }
   } catch (error) {
-    res.status(500).json({ message: error.message });   
+    res.status(500).json({ message: error.message });
   }
 };

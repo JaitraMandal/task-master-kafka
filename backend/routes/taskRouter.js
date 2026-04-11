@@ -6,6 +6,8 @@ const router = express.Router();
 
 router.get('/GetAllTasks', taskController.GetAllTasks);
 
+router.post('/ModifyTask', taskController.ModifyTask)
+
 router.post('/DeleteTaskByTaskId', taskController.DeleteTaskByTaskId)
 
 module.exports = router;
