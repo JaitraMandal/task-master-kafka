@@ -17,6 +17,10 @@ export class TaskService {
     return this.http.get<TaskDTO[]>(this.apiUrl.concat('/GetAllTasks'));
   }
 
+  public modifyTask(editedTask: TaskDTO): Observable<TaskDTO> {
+    return this.http.post<TaskDTO>(this.apiUrl.concat('/ModifyTask'), {editedTask});
+  }
+
   public deleteTaskByTaskId(taskId: number): Observable<boolean> {
     return this.http.post<boolean>(this.apiUrl.concat('/DeleteTaskByTaskId'), {taskId});
   }
