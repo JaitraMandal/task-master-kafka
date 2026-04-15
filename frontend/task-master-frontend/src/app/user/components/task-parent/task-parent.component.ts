@@ -13,6 +13,10 @@ import {
 import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { UserDTO } from '../../models/UserDTO';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-task-parent',
@@ -26,6 +30,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     MatFormFieldModule,
     NgIf,
     NgClass,
+    MatDatepickerModule,
+    MatNativeDateModule,
   ],
   providers: [TaskService],
   templateUrl: './task-parent.component.html',
@@ -33,6 +39,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 })
 export class TaskParentComponent implements OnInit {
   public allTasks: TaskDTO[] = [];
+
+  public allUsers: UserDTO[] = [];
   public selectedTask: TaskDTO = new TaskDTO();
 
   private selectedTaskOld: TaskDTO = new TaskDTO();
@@ -44,10 +52,12 @@ export class TaskParentComponent implements OnInit {
   constructor(
     private dialog: MatDialog,
     private taskService: TaskService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
     this.fetchAllTasks();
+    this.fetchAllUsers();
   }
 
   private fetchAllTasks(): void {
@@ -57,6 +67,15 @@ export class TaskParentComponent implements OnInit {
         this.allTasks.push(new TaskDTO(element));
       });
       this.selectedTask = this.allTasks[0];
+    });
+  }
+
+   private fetchAllUsers(): void {
+    this.allUsers = [];
+    this.authService.getAllUsers().subscribe((res: UserDTO[]) => {
+      res.forEach((element) => {
+        this.allUsers.push(new UserDTO(element));
+      });         
     });
   }
 
@@ -72,8 +91,8 @@ export class TaskParentComponent implements OnInit {
 
   public onClickSaveButton(): void {
     this.allowUpdate = false;
-    this.taskService.modifyTask(this.selectedTask).subscribe((res: TaskDTO) => {     
-      if(res != undefined && res != null) {
+    this.taskService.modifyTask(this.selectedTask).subscribe((res: TaskDTO) => {
+      if (res != undefined && res != null) {
         const idx = this.allTasks.findIndex(
           (task) => task._id === this.selectedTask._id,
         );
@@ -107,18 +126,40 @@ export class TaskParentComponent implements OnInit {
   }
 
   //open the create task dialog and get necessary details from the user
-  public openCreateTaskDialog(): void {
+  public openCreateTaskDialog(operation: string): void {
     const dialogRef = this.dialog.open(AddEditTaskDialogComponent, {
       width: 'auto',
       disableClose: true,
       data: {
         title: 'Enter Details About Your New Task.',
         subtitle: 'Make Sure To Enter All The Details Correctly.',
+        taskToCloneOrAdd:
+          operation == 'Clone' ? this.selectedTask : new TaskDTO(),
+        allUsers: this.allUsers,
       },
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
-      console.log(result);
+      if (result != undefined) {       
+        this.taskService
+          .addTask(result)
+          .subscribe((res: TaskDTO) => {
+            if (res != undefined && res != null) {              
+              this.allTasks.push(new TaskDTO(res));
+            }
+          });
+      }
     });
+  }
+
+  public convertToLocaleString(date: Date): string {
+    return (
+      date?.toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }) || 'Invalid Date!'
+    );
   }
 }

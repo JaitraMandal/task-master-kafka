@@ -1,9 +1,9 @@
 <div class="mainBody">
   <div class="buttonLine">
     <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="openCreateTaskDialog()">Create</button>
+      (click)="openCreateTaskDialog('Add')">Create</button>
     <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="openCreateTaskDialog()">Clone</button>
+      (click)="openCreateTaskDialog('Clone')">Clone</button>
     <button mat-raised-button *ngIf="!allowUpdate" class="create-btn" (click)="onClickEditButton()">Edit</button>
     <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickSaveButton()">Save</button>
     <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickRevertButton()">Revert</button>
@@ -21,7 +21,7 @@
         </mat-card-header>
         <mat-card-content class="task-deadline">
           <hr>
-          <p>Deadline: {{task.deadline}}</p>
+          <p>Deadline: {{convertToLocaleString(task.deadline)}}</p>
         </mat-card-content>
       </mat-card>
     </div>
@@ -47,7 +47,10 @@
         </mat-form-field>
         <mat-form-field class="task-detail-form-field">
           <mat-label>Deadline</mat-label>
-          <input matInput name="deadline" [disabled]="!allowUpdate" [(ngModel)]="selectedTask.deadline">
+          <input matInput name="deadline" [matDatepicker]="picker" [disabled]="!allowUpdate"
+            [(ngModel)]="selectedTask.deadline">          
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
         </mat-form-field>
       </form>
     </div>

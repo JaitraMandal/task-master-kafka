@@ -11,20 +11,24 @@ exports.GetAllTasks = async (req, res) => {
   }
 };
 
-exports.CreateNewTask = async (req, res) => {
+exports.AddTask = async (req, res) => {
   try {
-    console.log(req.body);
-    //res.status(200).json({aaaa});
-    // let idTobeDeleted = new mongoose.Types.ObjectId(req.body.task);
-    // let phoneToDelete = Task.findById(idTobeDeleted);
-    // if(phoneToDelete == null){
-    //   return res.status(404).json(false);
-    // }
-    // else{
-    //   await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) =>{
-    //     res.status(200).json(deletedItem != null);
-    //   });
-    // }
+    let newTask = req.body.newTask;  
+    if (typeof newTask.user === "object") {
+      newTask.user = newTask.user._id || newTask.user.id; 
+    }   
+    
+    const newTaskToCreate = new Task({
+      _id: new mongoose.Types.ObjectId(),
+      name: newTask.name,
+      user: newTask.user,
+      description: newTask.description,
+      state: newTask.state,
+      deadline: newTask.deadline,
+    });
+
+    await newTaskToCreate.save();
+    res.status(200).json(newTaskToCreate);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
