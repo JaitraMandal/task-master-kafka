@@ -52,6 +52,10 @@ export class AddEditTaskDialogComponent {
     this.selectedUserId = this.allUsers[0]._id;
   }
 
+  public canSave(): boolean {
+    return this.newTask.name.length == 0;
+  }
+
   public onCancel(): void {
     this.dialogRef.close();
   }

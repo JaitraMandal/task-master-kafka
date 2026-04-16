@@ -4,11 +4,7 @@
     <mat-form-field class="task-detail-form-field">
       <mat-label>Task Name</mat-label>
       <input matInput name="taskName" [disabled]="false" [(ngModel)]="newTask.name">
-    </mat-form-field>
-    <!-- <mat-form-field class="task-detail-form-field">
-      <mat-label>User</mat-label>
-      <input matInput name="username" [disabled]="false" [(ngModel)]="newTask.user.username">
-    </mat-form-field> -->
+    </mat-form-field>  
     <mat-form-field class="task-detail-form-field">
       <mat-label>User</mat-label>
       <mat-select [(ngModel)]="selectedUserId" name = "username">
@@ -37,5 +33,5 @@
 </div>
 <mat-dialog-actions align="end">
   <button mat-button (click)="onCancel()">Cancel</button>
-  <button mat-raised-button color="primary" (click)="onConfirm()">Confirm</button>
+  <button mat-raised-button color="primary" [disabled]="canSave()" (click)="onConfirm()">Confirm</button>
 </mat-dialog-actions>
