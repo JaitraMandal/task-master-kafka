@@ -8,6 +8,9 @@
 
 # Node
 /node_modules
+.env
+.env.local
+.env.*
 # npm-debug.log
 # yarn-error.log
 
