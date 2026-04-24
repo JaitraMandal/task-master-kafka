@@ -13,4 +13,28 @@ h1 {
 
 .mainBody{
   height: calc(100% - 80px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-around; 
+}
+
+.mat-card { 
+  width: 50%;
+  height: fit-content;
+  background: #edf6f9;
+  margin-top: 132px;
+  border-radius: 20px;
+  border-width: 1px;
+  border-color: #335c67;
+  animation: appear 0.3s linear;
+} 
+
+.contactUsForm {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: flex-start;
 }

@@ -8,6 +8,10 @@ const bodyParser = require('body-parser');
 const connectDB = require('./db');
 const authRouter = require('./routes/authRouter');
 const taskRouter = require('./routes/taskRouter');
+const mailRouter = require('./routes/mailRouter');
+
+//rabbit mq consumer
+const { ConsumeMessage } = require('./controllers/mailConsumer');
 
 //making the app and defining the port to be used
 const app = express();
@@ -24,8 +28,17 @@ connectDB();
 //using the user defined dependencies
 app.use("/Api/Auth", authRouter);
 app.use("/Api/Task", taskRouter);
+app.use("/Api/Mail", mailRouter);
 
 
-app.listen(PORT, () =>{
+app.listen(PORT, async () =>{
   console.log(`Server started successfully on ${PORT}`);
+
+  try{
+    ConsumeMessage();
+  }
+  catch(err){
+    console.error('❌ RabbitMQ consumer failed to start:', err);
+    process.exit(1); // crash early if RabbitMQ is unreachable
+  }
 });

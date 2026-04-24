@@ -12,7 +12,7 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   public getAllUsers(): Observable<UserDTO[]> {
-      return this.http.get<UserDTO[]>(this.apiUrl.concat('/GetAllUsers'));
-    }
+    return this.http.get<UserDTO[]>(this.apiUrl.concat('/GetAllUsers'));
+  }
   
 }
