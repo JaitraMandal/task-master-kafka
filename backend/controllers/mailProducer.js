@@ -6,18 +6,12 @@ exports.SendMessage = async (req, res) => {
     const connection = await amqp.connect("amqp://localhost");
     const channel = await connection.createChannel();
 
-    const exchangeName = "mail_exchange";
-    const queueName = "mail_queue";
+    const exchangeName = "mail_exchange";    
 
-    const routingKey = "send_mail";    
-
+    const routingKey = "mail.sent"
     
-    await channel.assertExchange(exchangeName, "direct", { durable: true });
-    
-    await channel.assertQueue(queueName, { durable: true });
-    
-    await channel.bindQueue(queueName, exchangeName, routingKey);
-    
+    await channel.assertExchange(exchangeName, "topic", { durable: true });   
+   
     const mailObj = new MailInfoDTO(req.body.mailInfo);    
 
     channel.publish(

@@ -18,9 +18,15 @@ async function ConsumeMessage() {
     const connection = await amqp.connect("amqp://localhost");
     const channel = await connection.createChannel();
 
+    const exchangeName = "mail_exchange";
     const queueName = "mail_queue";
 
+    const bindingKey = "mail.*"
+
+    await channel.assertExchange(exchangeName, "topic", {durable : true});
     await channel.assertQueue(queueName, { durable: true });
+
+    await channel.bindQueue(queueName, exchangeName, bindingKey);
 
     channel.consume(queueName, (message) => {
       if (message != null) {
