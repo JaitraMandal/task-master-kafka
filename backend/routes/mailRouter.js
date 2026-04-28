@@ -1,6 +1,6 @@
 const express = require('express');
 
-const mailProducer = require('../controllers/mailProducer');
+const mailProducer = require('../rabbitMQ/mailProducer');
 
 const router = express.Router();
 

@@ -11,7 +11,8 @@ const taskRouter = require('./routes/taskRouter');
 const mailRouter = require('./routes/mailRouter');
 
 //rabbit mq consumer
-const { ConsumeMessage } = require('./controllers/mailConsumer');
+const { ConsumeMessage } = require('./rabbitMQ/mailConsumer');
+const { ConsumeTaskMessage } = require("./rabbitMQ/taskConsumer");
 
 //making the app and defining the port to be used
 const app = express();
@@ -36,6 +37,7 @@ app.listen(PORT, async () =>{
 
   try{
     ConsumeMessage();
+    ConsumeTaskMessage();
   }
   catch(err){
     console.error('❌ RabbitMQ consumer failed to start:', err);

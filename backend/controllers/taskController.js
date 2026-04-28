@@ -2,6 +2,8 @@ const { default: mongoose } = require("mongoose");
 const Task = require("../models/Task");
 const User = require("../models/User");
 
+const { SendTaskToExchange } = require("../rabbitMQ/taskProducer");
+
 exports.GetAllTasks = async (req, res) => {
   try {
     const allTasks = await Task.find().populate("user");
@@ -28,6 +30,7 @@ exports.AddTask = async (req, res) => {
     });
 
     await newTaskToCreate.save();
+    SendTaskToExchange(newTaskToCreate);
     res.status(200).json(newTaskToCreate);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -49,7 +52,10 @@ exports.ModifyTask = async (req, res) => {
     );
 
     if (!modifiedTask) res.status(404).json({ message: "Task not found!" });
-    else res.status(200).json(modifiedTask);
+    else {
+      SendTaskToExchange(modifiedTask);
+      res.status(200).json(modifiedTask);
+    }
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
