@@ -1,6 +1,5 @@
 class MailInfoDTO {
-  constructor(obj) {
-    this.obj = obj ?? null;
+  constructor(obj) {   
     this.firstName = obj?.firstName ?? "";
     this.lastName = obj?.lastName ?? "";
     this.email = obj?.email ?? "";

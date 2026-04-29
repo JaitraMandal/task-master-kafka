@@ -14,8 +14,8 @@ async function ConsumeTaskMessage() {
     await channel.bindQueue(taskQueue.queue, exchangeName, "");
 
     channel.consume(taskQueue.queue, (message) => {
-      if (message != null) {
-        console.log(JSON.parse(message.content.toString()));
+      if (message != null) {      
+        console.log(JSON.parse(message.content.toString()));       
         channel.ack(message);
       }
     });
