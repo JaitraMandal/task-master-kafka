@@ -3,6 +3,7 @@ require('dotenv').config();
 const express  = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const http = require('http');
 
 //importing the user defined dependences
 const connectDB = require('./db');
@@ -13,6 +14,8 @@ const mailRouter = require('./routes/mailRouter');
 //rabbit mq consumer
 const { ConsumeMessage } = require('./rabbitMQ/mailConsumer');
 const { ConsumeTaskMessage } = require("./rabbitMQ/taskConsumer");
+
+const { initWebSocketServer } = require("./websocket/websocket");
 
 //making the app and defining the port to be used
 const app = express();
@@ -31,8 +34,11 @@ app.use("/Api/Auth", authRouter);
 app.use("/Api/Task", taskRouter);
 app.use("/Api/Mail", mailRouter);
 
+const server = http.createServer(app);
 
-app.listen(PORT, async () =>{
+initWebSocketServer(server);
+
+server.listen(PORT, async () =>{
   console.log(`Server started successfully on ${PORT}`);
 
   try{

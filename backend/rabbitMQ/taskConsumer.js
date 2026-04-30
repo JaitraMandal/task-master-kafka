@@ -1,4 +1,5 @@
 const amqp = require("amqplib");
+const { broadcast } = require("../websocket/websocket")
 
 async function ConsumeTaskMessage() {
   try {
@@ -15,7 +16,10 @@ async function ConsumeTaskMessage() {
 
     channel.consume(taskQueue.queue, (message) => {
       if (message != null) {      
-        console.log(JSON.parse(message.content.toString()));       
+        const parsedMessage = JSON.parse(message.content.toString());      
+
+        broadcast(parsedMessage);
+        
         channel.ack(message);
       }
     });

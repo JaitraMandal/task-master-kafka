@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AddEditTaskDialogComponent } from '../../dialogs/add-edit-task-dialog/add-edit-task-dialog.component';
 import { MatDialog, MatDialogActions } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,7 +17,9 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { UserDTO } from '../../models/UserDTO';
 import { AuthService } from '../../services/auth.service';
-
+import { Subscription } from 'rxjs';
+import { WebsocketService } from '../../services/websocket.service';
+ 
 @Component({
   selector: 'app-task-parent',
   standalone: true,
@@ -37,15 +39,17 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './task-parent.component.html',
   styleUrl: './task-parent.component.css',
 })
-export class TaskParentComponent implements OnInit {
+export class TaskParentComponent implements OnInit, OnDestroy {
   public allTasks: TaskDTO[] = [];
+  public allTasksFromWebservice: TaskDTO[] = [];
 
   public allUsers: UserDTO[] = [];
   public selectedTask: TaskDTO = new TaskDTO();
 
-  private selectedTaskOld: TaskDTO = new TaskDTO();
-
   public allowUpdate: boolean = false;
+
+  private selectedTaskOld: TaskDTO = new TaskDTO();
+  private subscription: Subscription = new Subscription();
 
   @ViewChild('inputForm') inputForm!: NgForm;
 
@@ -53,11 +57,34 @@ export class TaskParentComponent implements OnInit {
     private dialog: MatDialog,
     private taskService: TaskService,
     private authService: AuthService,
+    private webSocketService: WebsocketService,
   ) {}
 
   ngOnInit(): void {
+    this.startWebService();
     this.fetchAllTasks();
     this.fetchAllUsers();
+  }
+
+  public ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  private startWebService(): void {
+    this.subscription = this.webSocketService.getMessages().subscribe((res) => {
+      this.allTasksFromWebservice = [];
+      this.allTasksFromWebservice.push(res);
+      this.updateMainTaskList();
+    });
+  }
+
+  private updateMainTaskList(): void {
+    const idx = this.allTasks.findIndex(
+      (task) => task._id === this.allTasksFromWebservice[0]._id,
+    );
+    this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]);
   }
 
   private fetchAllTasks(): void {
@@ -70,12 +97,12 @@ export class TaskParentComponent implements OnInit {
     });
   }
 
-   private fetchAllUsers(): void {
+  private fetchAllUsers(): void {
     this.allUsers = [];
     this.authService.getAllUsers().subscribe((res: UserDTO[]) => {
       res.forEach((element) => {
         this.allUsers.push(new UserDTO(element));
-      });         
+      });
     });
   }
 
@@ -140,14 +167,12 @@ export class TaskParentComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
-      if (result != undefined) {       
-        this.taskService
-          .addTask(result)
-          .subscribe((res: TaskDTO) => {
-            if (res != undefined && res != null) {              
-              this.allTasks.push(new TaskDTO(res));
-            }
-          });
+      if (result != undefined) {
+        this.taskService.addTask(result).subscribe((res: TaskDTO) => {
+          if (res != undefined && res != null) {
+            this.allTasks.push(new TaskDTO(res));
+          }
+        });
       }
     });
   }
