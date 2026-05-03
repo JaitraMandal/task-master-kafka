@@ -84,7 +84,14 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     const idx = this.allTasks.findIndex(
       (task) => task._id === this.allTasksFromWebservice[0]._id,
     );
-    this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]);
+    if (this.allTasksFromWebservice[0].description === 'deleteThisOne') 
+      this.allTasks.splice(idx, 1); // delete task
+    else{      
+      if (idx === -1)
+        this.allTasks.push(new TaskDTO(this.allTasksFromWebservice[0])); // new task
+      else 
+        this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]); // modified task
+    }
   }
 
   private fetchAllTasks(): void {
@@ -118,14 +125,9 @@ export class TaskParentComponent implements OnInit, OnDestroy {
 
   public onClickSaveButton(): void {
     this.allowUpdate = false;
-    this.taskService.modifyTask(this.selectedTask).subscribe((res: TaskDTO) => {
-      if (res != undefined && res != null) {
-        const idx = this.allTasks.findIndex(
-          (task) => task._id === this.selectedTask._id,
-        );
-        this.allTasks[idx] = new TaskDTO(res);
-      }
-    });
+    this.taskService
+      .modifyTask(this.selectedTask)
+      .subscribe((res: TaskDTO) => {});
   }
 
   public onClickRevertButton(): void {
@@ -141,9 +143,9 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     this.taskService
       .deleteTaskByTaskId(this.selectedTask._id)
       .subscribe((res: boolean) => {
-        if (res) {
-          this.fetchAllTasks();
-        }
+        // if (res) {
+        //   this.fetchAllTasks();
+        // }
       });
   }
 
@@ -168,11 +170,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result != undefined) {
-        this.taskService.addTask(result).subscribe((res: TaskDTO) => {
-          if (res != undefined && res != null) {
-            this.allTasks.push(new TaskDTO(res));
-          }
-        });
+        this.taskService.addTask(result).subscribe((res: TaskDTO) => {});
       }
     });
   }

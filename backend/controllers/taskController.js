@@ -3,6 +3,7 @@ const Task = require("../models/Task");
 const User = require("../models/User");
 
 const { SendTaskToExchange } = require("../rabbitMQ/taskProducer");
+const TaskDTO = require("../DTOs/TaskDTO");
 
 exports.GetAllTasks = async (req, res) => {
   try {
@@ -64,11 +65,14 @@ exports.ModifyTask = async (req, res) => {
 exports.DeleteTaskByTaskId = async (req, res) => {
   try {
     let idTobeDeleted = new mongoose.Types.ObjectId(req.body.taskId);
-    let taskToDelete = Task.findById(idTobeDeleted);
+    const taskToDelete = await Task.findById(idTobeDeleted);
+    let taskToDeleteDTO = new TaskDTO(taskToDelete);
     if (taskToDelete == null) {
       return res.status(404).json(false);
     } else {
-      await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) => {
+      await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) => {        
+        taskToDeleteDTO.description = "deleteThisOne";
+        SendTaskToExchange(taskToDeleteDTO);
         res.status(200).json(deletedItem != null);
       });
     }
