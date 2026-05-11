@@ -4,6 +4,7 @@ import { AboutUsComponent } from './framework/components/about-us/about-us.compo
 import { ContactUsComponent } from './framework/components/contact-us/contact-us.component';
 import { NotFoundComponent } from './framework/components/not-found/not-found.component';
 import { TaskParentComponent } from './user/components/task-parent/task-parent.component';
+import { ProjectParentComponent } from './user/components/project-parent/project-parent.component';
 
 export const routes: Routes = [
   // {
@@ -20,6 +21,12 @@ export const routes: Routes = [
     path: 'home',
     component: TaskParentComponent,
     title: 'Home Page',
+    canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
+  },
+  {
+    path: 'projects',
+    component: ProjectParentComponent,
+    title: 'Projects',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {

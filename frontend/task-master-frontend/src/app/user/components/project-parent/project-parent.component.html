@@ -1,0 +1,58 @@
+<div class="mainBody">
+  <div class="buttonLine">
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+      (click)="openCreateTaskDialog('Add')">Create</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+      (click)="openCreateTaskDialog('Clone')">Clone</button>
+    <button mat-raised-button *ngIf="!allowUpdate" class="create-btn" (click)="onClickEditButton()">Edit</button>
+    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickSaveButton()">Save</button>
+    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickRevertButton()">Revert</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+      (click)="onClickDeleteButton()">Delete</button>
+    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+      (click)="onClickReloadButton()">Reload</button>
+  </div>
+  <div class="taskContainer">
+    <div class="taskList">
+      <mat-card class="task-card" appearance="outlined" *ngFor="let task of allTasks; index as i"
+        (click)="onClickTaskCard(task)" [ngClass]="task._id == selectedTask._id ? 'selected' : ''">
+        <mat-card-header class="task-header">
+          <mat-card-title class="task-title">Task Name: {{task.name}}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="task-deadline">
+          <hr>
+          <p>Deadline: {{convertToLocaleString(task.deadline)}}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="taskDetails">
+      <form class="task-detail-form" #inputForm="ngForm">
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Task Name</mat-label>
+          <input matInput name="taskName" [disabled]="!allowUpdate" [(ngModel)]="selectedTask.name">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>User</mat-label>
+          <input matInput name="username" [disabled]="true" [(ngModel)]="selectedTask.user.username">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Description</mat-label>
+          <textarea matInput cdkTextareaAutosize cdkAutosizeMinRows="4" cdkAutosizeMaxRows="10" name="description"
+            [disabled]="!allowUpdate" [(ngModel)]="selectedTask.description">
+          </textarea>
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>State</mat-label>
+          <input matInput name="state" [disabled]="!allowUpdate" [(ngModel)]="selectedTask.state">
+        </mat-form-field>
+        <mat-form-field class="task-detail-form-field">
+          <mat-label>Deadline</mat-label>
+          <input matInput name="deadline" [matDatepicker]="picker" [disabled]="!allowUpdate"
+            [(ngModel)]="selectedTask.deadline">          
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+      </form>
+    </div>
+  </div>
+</div>

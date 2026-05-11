@@ -1,0 +1,90 @@
+.mainBody {
+  height: calc(100% - 80px);
+  display: grid;
+  grid-template-rows: 25px auto;
+}
+
+.taskContainer {
+  display: grid;
+  grid-template-columns: 75% 25%;
+}
+
+.taskList {
+  border-right: 1px solid rgb(38, 77, 63);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: space-around;
+
+}
+
+.task-card {
+  height: fit-content;
+  width: 30vh;
+  margin: 10px;
+  background: #38735e;
+  color: #dbecea;
+}
+
+.task-title {
+  font-family: cursive;
+  font-size: medium;
+}
+
+.task-deadline {
+  font-family: cursive;
+  font-size: small;
+}
+
+.task-detail-form {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+}
+
+.task-detail-form-field {
+  width: stretch;
+  margin: 5px;
+}
+
+::ng-deep button.create-btn {
+  height: 20px;
+  width: 10px;
+  margin-right: 5px;
+  background: rgb(238, 248, 238) !important;
+  color: rgb(38, 77, 63) !important;
+}
+
+.buttonLine {
+  display: flex;
+  flex-direction: row;
+  background: rgb(74, 152, 124);
+  justify-content: flex-end;
+  align-items: center;
+}
+
+@keyframes pulse-animation {
+  0% {
+    box-shadow: 0 0 0 0px rgba(0, 123, 255, 0.7);
+    transform: scale(1);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+    transform: scale(1.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0px rgba(0, 123, 255, 0);
+    transform: scale(1);
+  }
+}
+
+
+.selected {
+  animation: pulse-animation 1.5s infinite;
+  /* Optional: make the div stand out more */
+  border-color: #ffe602;
+}

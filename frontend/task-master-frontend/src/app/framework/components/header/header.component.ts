@@ -22,6 +22,10 @@ export class HeaderComponent implements OnInit{
     this.navElements = [{
       routeLabel: 'Home',
       routeString: 'home'
-    },];
+    },
+  {
+    routeLabel: 'Projects',
+    routeString: 'projects'
+  },];
   }  
 }
