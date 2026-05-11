@@ -10,6 +10,7 @@ const connectDB = require('./db');
 const authRouter = require('./routes/authRouter');
 const taskRouter = require('./routes/taskRouter');
 const mailRouter = require('./routes/mailRouter');
+const projectRouter = require('./routes/projectRouter')
 
 //rabbit mq consumer
 const { ConsumeMessage } = require('./rabbitMQ/mailConsumer');
@@ -33,6 +34,7 @@ connectDB();
 app.use("/Api/Auth", authRouter);
 app.use("/Api/Task", taskRouter);
 app.use("/Api/Mail", mailRouter);
+app.use("/Api/Project", projectRouter);
 
 const server = http.createServer(app);
 

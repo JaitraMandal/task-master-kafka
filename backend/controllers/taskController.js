@@ -7,7 +7,7 @@ const TaskDTO = require("../DTOs/TaskDTO");
 
 exports.GetAllTasks = async (req, res) => {
   try {
-    const allTasks = await Task.find().populate("user");
+    const allTasks = await Task.find().populate("user").populate("project");
     res.status(200).json(allTasks);
   } catch (error) {
     res.status(500).json({ message: error.message });
