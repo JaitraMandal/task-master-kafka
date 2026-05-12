@@ -14,13 +14,13 @@ export const routes: Routes = [
   {
     path: '',
     component: TaskParentComponent,
-    title: 'Home Page',
+    title: 'Tasks',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {
-    path: 'home',
+    path: 'tasks',
     component: TaskParentComponent,
-    title: 'Home Page',
+    title: 'Tasks',
     canActivate: [], // TO-DO: Implement auth guard after implementation of the login service
   },
   {

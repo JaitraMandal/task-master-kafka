@@ -20,8 +20,8 @@ export class HeaderComponent implements OnInit{
   
   ngOnInit(): void {
     this.navElements = [{
-      routeLabel: 'Home',
-      routeString: 'home'
+      routeLabel: 'Tasks',
+      routeString: 'tasks'
     },
   {
     routeLabel: 'Projects',

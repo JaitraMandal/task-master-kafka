@@ -10,7 +10,7 @@
 }
 
 .taskList {
-  border-right: 1px solid rgb(38, 77, 63);
+  border-right: 1px solid #ff8800;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -23,7 +23,7 @@
   height: fit-content;
   width: 30vh;
   margin: 10px;
-  background: #38735e;
+  background: #ff7700;
   color: #dbecea;
 }
 
@@ -56,13 +56,13 @@
   width: 10px;
   margin-right: 5px;
   background: rgb(238, 248, 238) !important;
-  color: rgb(38, 77, 63) !important;
+  color: #ff6600 !important;
 }
 
 .buttonLine {
   display: flex;
   flex-direction: row;
-  background: rgb(74, 152, 124);
+  background: #ff961fea;
   justify-content: flex-end;
   align-items: center;
 }
