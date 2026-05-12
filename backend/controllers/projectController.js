@@ -1,3 +1,4 @@
+const { default: mongoose } = require("mongoose");
 const Project = require("../models/Project");
 
 exports.GetAllProjects = async (req, res) => {

@@ -1,9 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AddEditTaskDialogComponent } from '../../dialogs/add-edit-task-dialog/add-edit-task-dialog.component';
-import { MatDialog, MatDialogActions } from '@angular/material/dialog';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { TaskService } from '../../services/task.service';
-import { TaskDTO } from '../../models/TaskDTO';
 import { MatCardModule } from '@angular/material/card';
 import {
   NgFor,
@@ -17,8 +14,9 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { UserDTO } from '../../models/UserDTO';
 import { AuthService } from '../../services/auth.service';
-import { Subscription } from 'rxjs';
-import { WebsocketService } from '../../services/websocket.service';
+import { ProjectService } from '../../services/project.service';
+import { ProjectDTO } from '../../models/ProjectDTO';
+import { AddCloneProjectDialogComponent } from '../../dialogs/add-clone-project-dialog/add-clone-project-dialog.component';
  
 @Component({
   selector: 'app-project-parent',
@@ -35,72 +33,44 @@ import { WebsocketService } from '../../services/websocket.service';
     MatDatepickerModule,
     MatNativeDateModule,
   ],
-  providers: [TaskService],
+  providers: [],
   templateUrl: './project-parent.component.html',
   styleUrl: './project-parent.component.css'
 })
 export class ProjectParentComponent implements OnInit, OnDestroy {
-  public allTasks: TaskDTO[] = [];
-  public allTasksFromWebservice: TaskDTO[] = [];
+  public allProjects: ProjectDTO[] = [];
+  public allProjectsFromWebservice: ProjectDTO[] = [];
 
   public allUsers: UserDTO[] = [];
-  public selectedTask: TaskDTO = new TaskDTO();
+  public selectedProject: ProjectDTO = new ProjectDTO();
 
   public allowUpdate: boolean = false;
 
-  private selectedTaskOld: TaskDTO = new TaskDTO();
-  private subscription: Subscription = new Subscription();
+  private selectedProjectOld: ProjectDTO = new ProjectDTO();
 
   @ViewChild('inputForm') inputForm!: NgForm;
 
   constructor(
-    private dialog: MatDialog,
-    private taskService: TaskService,
+    private dialog: MatDialog,  
     private authService: AuthService,
-    private webSocketService: WebsocketService,
+    private projectService: ProjectService,
   ) {}
 
-  ngOnInit(): void {
-    this.startWebService();
-    this.fetchAllTasks();
+  ngOnInit(): void {    
+    this.fetchAllProjects(true);
     this.fetchAllUsers();
   }
 
-  public ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-  }
+  public ngOnDestroy(): void {    
+  }  
 
-  private startWebService(): void {
-    this.subscription = this.webSocketService.getMessages().subscribe((res) => {
-      this.allTasksFromWebservice = [];
-      this.allTasksFromWebservice.push(res);
-      this.updateMainTaskList();
-    });
-  }
-
-  private updateMainTaskList(): void {
-    const idx = this.allTasks.findIndex(
-      (task) => task._id === this.allTasksFromWebservice[0]._id,
-    );
-    if (this.allTasksFromWebservice[0].description === 'deleteThisOne') 
-      this.allTasks.splice(idx, 1); // delete task
-    else{      
-      if (idx === -1)
-        this.allTasks.push(new TaskDTO(this.allTasksFromWebservice[0])); // new task
-      else 
-        this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]); // modified task
-    }
-  }
-
-  private fetchAllTasks(): void {
-    this.allTasks = [];
-    this.taskService.getAllTasks().subscribe((res: TaskDTO[]) => {
+  private fetchAllProjects(refreshSelected: boolean = false): void {
+    this.allProjects = [];
+    this.projectService.getAllProjects().subscribe((res: ProjectDTO[]) => {
       res.forEach((element) => {
-        this.allTasks.push(new TaskDTO(element));
+        this.allProjects.push(new ProjectDTO(element));
       });
-      this.selectedTask = this.allTasks[0];
+      if(refreshSelected) this.selectedProject = this.allProjects[0];
     });
   }
 
@@ -113,64 +83,68 @@ export class ProjectParentComponent implements OnInit, OnDestroy {
     });
   }
 
-  //refresh the task data object
+  //refresh the Project data object
   public onClickReloadButton(): void {
-    this.fetchAllTasks();
+    this.fetchAllProjects(true);
   }
 
   public onClickEditButton(): void {
     this.allowUpdate = true;
-    this.selectedTaskOld = JSON.parse(JSON.stringify(this.selectedTask));
+    this.selectedProjectOld = JSON.parse(JSON.stringify(this.selectedProject));
   }
 
   public onClickSaveButton(): void {
     this.allowUpdate = false;
-    this.taskService
-      .modifyTask(this.selectedTask)
-      .subscribe((res: TaskDTO) => {});
+    this.projectService.modifyProject(this.selectedProject)
+      .subscribe((res: ProjectDTO) => {
+        if(res)
+          this.fetchAllProjects(false);
+      });
   }
 
   public onClickRevertButton(): void {
     this.allowUpdate = false;
-    this.selectedTask = JSON.parse(JSON.stringify(this.selectedTaskOld));
-    const idx = this.allTasks.findIndex(
-      (task) => task._id === this.selectedTask._id,
+    this.selectedProject = JSON.parse(JSON.stringify(this.selectedProjectOld));
+    const idx = this.allProjects.findIndex(
+      (Project) => Project._id === this.selectedProject._id,
     );
-    this.allTasks[idx] = new TaskDTO(this.selectedTask);
+    this.allProjects[idx] = new ProjectDTO(this.selectedProject);
   }
 
   public onClickDeleteButton(): void {
-    this.taskService
-      .deleteTaskByTaskId(this.selectedTask._id)
+    this.projectService
+      .deleteProjectByProjectId(this.selectedProject._id)
       .subscribe((res: boolean) => {
-        // if (res) {
-        //   this.fetchAllTasks();
-        // }
+        if (res) {
+          this.fetchAllProjects(true);
+        }
       });
   }
 
   //handle click events on the card
-  public onClickTaskCard(e: any): void {
-    if (!this.allowUpdate) this.selectedTask = e;
+  public onClickProjectCard(e: any): void {
+    if (!this.allowUpdate) this.selectedProject = e;
   }
 
-  //open the create task dialog and get necessary details from the user
-  public openCreateTaskDialog(operation: string): void {
-    const dialogRef = this.dialog.open(AddEditTaskDialogComponent, {
+  //open the create Project dialog and get necessary details from the user
+  public openCreateProjectDialog(operation: string): void {
+    const dialogRef = this.dialog.open(AddCloneProjectDialogComponent, {
       width: 'auto',
       disableClose: true,
       data: {
-        title: 'Enter Details About Your New Task.',
+        title: 'Enter Details About Your New Project.',
         subtitle: 'Make Sure To Enter All The Details Correctly.',
-        taskToCloneOrAdd:
-          operation == 'Clone' ? this.selectedTask : new TaskDTO(),
+        projectToCloneOrAdd:
+          operation == 'Clone' ? this.selectedProject : new ProjectDTO(),
         allUsers: this.allUsers,
       },
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result != undefined) {
-        this.taskService.addTask(result).subscribe((res: TaskDTO) => {});
+        this.projectService.addProject(result).subscribe((res: ProjectDTO) => {
+          this.fetchAllProjects();
+        });
       }
     });
   }

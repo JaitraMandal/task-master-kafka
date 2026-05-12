@@ -1,0 +1,14 @@
+
+.project-detail-form {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+}
+
+.project-detail-form-field {
+  width: stretch;
+  margin: 5px;
+}
