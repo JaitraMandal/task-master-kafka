@@ -14,11 +14,14 @@ import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import { MatNativeDateModule, MatOption } from '@angular/material/core';
 import { UserDTO } from '../../models/UserDTO';
 import { AuthService } from '../../services/auth.service';
-import { Subscription } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { WebsocketService } from '../../services/websocket.service';
+import { ProjectDTO } from '../../models/ProjectDTO';
+import { ProjectService } from '../../services/project.service';
+import { MatSelectModule } from '@angular/material/select';
  
 @Component({
   selector: 'app-task-parent',
@@ -30,10 +33,12 @@ import { WebsocketService } from '../../services/websocket.service';
     FormsModule,
     MatInputModule,
     MatFormFieldModule,
+    MatSelectModule,
     NgIf,
     NgClass,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatOption,
   ],
   providers: [TaskService],
   templateUrl: './task-parent.component.html',
@@ -42,6 +47,10 @@ import { WebsocketService } from '../../services/websocket.service';
 export class TaskParentComponent implements OnInit, OnDestroy {
   public allTasks: TaskDTO[] = [];
   public allTasksFromWebservice: TaskDTO[] = [];
+
+  public allProjects: ProjectDTO[] = [];
+  public selectedProject: ProjectDTO = new ProjectDTO();
+  public selectedProjectId: number = -1;
 
   public allUsers: UserDTO[] = [];
   public selectedTask: TaskDTO = new TaskDTO();
@@ -58,11 +67,12 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     private taskService: TaskService,
     private authService: AuthService,
     private webSocketService: WebsocketService,
+    private projectService: ProjectService,
   ) {}
 
   ngOnInit(): void {
     this.startWebService();
-    this.fetchAllTasks();
+    this.fetchAllTasksAndProjects();   
     this.fetchAllUsers();
   }
 
@@ -84,23 +94,37 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     const idx = this.allTasks.findIndex(
       (task) => task._id === this.allTasksFromWebservice[0]._id,
     );
-    if (this.allTasksFromWebservice[0].description === 'deleteThisOne') 
+    if (this.allTasksFromWebservice[0].description === 'deleteThisOne')
       this.allTasks.splice(idx, 1); // delete task
-    else{      
+    else {
       if (idx === -1)
         this.allTasks.push(new TaskDTO(this.allTasksFromWebservice[0])); // new task
-      else 
-        this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]); // modified task
+      else this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]); // modified task
     }
   }
 
-  private fetchAllTasks(): void {
+  private fetchAllTasksAndProjects(): void {
     this.allTasks = [];
-    this.taskService.getAllTasks().subscribe((res: TaskDTO[]) => {
-      res.forEach((element) => {
-        this.allTasks.push(new TaskDTO(element));
-      });
-      this.selectedTask = this.allTasks[0];
+    this.allProjects = [];
+    forkJoin([
+      this.taskService.getAllTasks(),
+      this.projectService.getAllProjects(),
+    ]).subscribe({
+      next: (res: any) => {
+        res[0].forEach((element: any) => {
+          this.allTasks.push(new TaskDTO(element));
+        });
+        this.selectedTask = this.allTasks[0];
+
+        res[1].forEach((element: any) => {
+          this.allProjects.push(new ProjectDTO(element));
+        });
+        this.selectedProject = this.allProjects[0];
+        this.selectedProjectId = this.selectedProject._id;
+      },
+      error: (err) => {
+        console.error('forkJoin failed:', err); // ← tells you which call broke
+      },
     });
   }
 
@@ -115,7 +139,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
 
   //refresh the task data object
   public onClickReloadButton(): void {
-    this.fetchAllTasks();
+    this.fetchAllTasksAndProjects();
   }
 
   public onClickEditButton(): void {

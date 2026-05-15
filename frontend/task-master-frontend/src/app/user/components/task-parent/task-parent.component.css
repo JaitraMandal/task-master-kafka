@@ -1,7 +1,33 @@
 .mainBody {
   height: calc(100% - 80px);
   display: grid;
-  grid-template-rows: 25px auto;
+  grid-template-rows:40px auto;
+}
+
+.options {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  flex-direction: row;
+  background: #ff961fea;
+  align-items: center;     
+}
+
+.projectSelector{ 
+  padding-left: 10px;
+}
+
+.projectSelector .mat-mdc-form-field {
+  background: transparent !important; 
+}
+
+.projectSelector .mdc-text-field--filled {
+  background-color: transparent !important;  
+}
+
+.projectSelector .mdc-text-field {
+  background-color: transparent !important;
+  --mdc-filled-text-field-container-color: transparent;  
 }
 
 .taskContainer {
@@ -60,11 +86,11 @@
 }
 
 .buttonLine {
-  display: flex;
+  /* display: flex;
   flex-direction: row;
   background: #ff961fea;
   justify-content: flex-end;
-  align-items: center;
+  align-items: center; */
 }
 
 @keyframes pulse-animation {
@@ -72,10 +98,12 @@
     box-shadow: 0 0 0 0px rgba(0, 123, 255, 0.7);
     transform: scale(1);
   }
+
   70% {
     box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
     transform: scale(1.05);
   }
+
   100% {
     box-shadow: 0 0 0 0px rgba(0, 123, 255, 0);
     transform: scale(1);

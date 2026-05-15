@@ -1,16 +1,28 @@
 <div class="mainBody">
-  <div class="buttonLine">
-    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="openCreateTaskDialog('Add')">Create</button>
-    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="openCreateTaskDialog('Clone')">Clone</button>
-    <button mat-raised-button *ngIf="!allowUpdate" class="create-btn" (click)="onClickEditButton()">Edit</button>
-    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickSaveButton()">Save</button>
-    <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickRevertButton()">Revert</button>
-    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="onClickDeleteButton()">Delete</button>
-    <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
-      (click)="onClickReloadButton()">Reload</button>
+  <div class="options">
+    <div class="projectSelector">
+      <mat-form-field appearance="outline" color="accent">
+        <mat-label>Select A Project</mat-label>
+        <mat-select [(ngModel)]="selectedProjectId" name="projectName">
+          @for (project of allProjects; track project) {
+          <mat-option [value]="project._id">{{project.projectName}}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="buttonLine">
+      <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+        (click)="openCreateTaskDialog('Add')">Create</button>
+      <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+        (click)="openCreateTaskDialog('Clone')">Clone</button>
+      <button mat-raised-button *ngIf="!allowUpdate" class="create-btn" (click)="onClickEditButton()">Edit</button>
+      <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickSaveButton()">Save</button>
+      <button mat-raised-button *ngIf="allowUpdate" class="create-btn" (click)="onClickRevertButton()">Revert</button>
+      <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+        (click)="onClickDeleteButton()">Delete</button>
+      <button mat-raised-button class="create-btn" [disabled]="allowUpdate"
+        (click)="onClickReloadButton()">Reload</button>
+    </div>
   </div>
   <div class="taskContainer">
     <div class="taskList">
