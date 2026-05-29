@@ -47,7 +47,9 @@ import { MatSelectModule } from '@angular/material/select';
 export class TaskParentComponent implements OnInit, OnDestroy {
   public allTasks: TaskDTO[] = [];
   public allTasksFromWebservice: TaskDTO[] = [];
+  public filteredTasks: TaskDTO[] = [];
 
+  
   public allProjects: ProjectDTO[] = [];
   public selectedProject: ProjectDTO = new ProjectDTO();
   public selectedProjectId: number = -1;
@@ -90,6 +92,15 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     });
   }
 
+  public onProjectOptionSelected(e: any): void {
+    this.filterTasksBySelectedProject();
+  }
+
+  private filterTasksBySelectedProject(): void {
+    this.filteredTasks = [];
+    this.filteredTasks = this.allTasks.filter((task) => task.project._id == this.selectedProjectId);
+  }
+
   private updateMainTaskList(): void {
     const idx = this.allTasks.findIndex(
       (task) => task._id === this.allTasksFromWebservice[0]._id,
@@ -101,6 +112,8 @@ export class TaskParentComponent implements OnInit, OnDestroy {
         this.allTasks.push(new TaskDTO(this.allTasksFromWebservice[0])); // new task
       else this.allTasks[idx] = new TaskDTO(this.allTasksFromWebservice[0]); // modified task
     }
+
+    this.filterTasksBySelectedProject();
   }
 
   private fetchAllTasksAndProjects(): void {
@@ -121,6 +134,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
         });
         this.selectedProject = this.allProjects[0];
         this.selectedProjectId = this.selectedProject._id;
+        this.filterTasksBySelectedProject();
       },
       error: (err) => {
         console.error('forkJoin failed:', err); // ← tells you which call broke
@@ -161,6 +175,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
       (task) => task._id === this.selectedTask._id,
     );
     this.allTasks[idx] = new TaskDTO(this.selectedTask);
+    this.filterTasksBySelectedProject();
   }
 
   public onClickDeleteButton(): void {

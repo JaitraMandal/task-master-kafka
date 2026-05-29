@@ -3,7 +3,7 @@
     <div class="projectSelector">
       <mat-form-field appearance="outline" color="accent">
         <mat-label>Select A Project</mat-label>
-        <mat-select [(ngModel)]="selectedProjectId" name="projectName">
+        <mat-select [(ngModel)]="selectedProjectId" name="projectName" (selectionChange)="onProjectOptionSelected($event)">
           @for (project of allProjects; track project) {
           <mat-option [value]="project._id">{{project.projectName}}</mat-option>
           }
@@ -26,7 +26,7 @@
   </div>
   <div class="taskContainer">
     <div class="taskList">
-      <mat-card class="task-card" appearance="outlined" *ngFor="let task of allTasks; index as i"
+      <mat-card class="task-card" appearance="outlined" *ngFor="let task of filteredTasks; index as i"
         (click)="onClickTaskCard(task)" [ngClass]="task._id == selectedTask._id ? 'selected' : ''">
         <mat-card-header class="task-header">
           <mat-card-title class="task-title">Task Name: {{task.name}}</mat-card-title>
