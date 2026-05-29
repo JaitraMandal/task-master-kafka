@@ -16,15 +16,21 @@ exports.GetAllTasks = async (req, res) => {
 
 exports.AddTask = async (req, res) => {
   try {
-    let newTask = req.body.newTask;  
+    let newTask = req.body.newTask; 
+
     if (typeof newTask.user === "object") {
       newTask.user = newTask.user._id || newTask.user.id; 
     }   
+
+    if (typeof newTask.project === " project"){
+      newTask.project = newTask.project._id || newTask.project.id;
+    }
     
     const newTaskToCreate = new Task({
       _id: new mongoose.Types.ObjectId(),
       name: newTask.name,
       user: newTask.user,
+      project: newTask.project,
       description: newTask.description,
       state: newTask.state,
       deadline: newTask.deadline,
@@ -46,6 +52,11 @@ exports.ModifyTask = async (req, res) => {
     if (typeof taskToMoidfy.user === "object") {
       taskToMoidfy.user = taskToMoidfy.user._id || taskToMoidfy.user.id; 
     }
+
+    if (typeof taskToMoidfy.project === " project"){
+      taskToMoidfy.project = taskToMoidfy.project._id || taskToMoidfy.project.id;
+    }
+
     const modifiedTask = await Task.findByIdAndUpdate(
       idToModify,
       taskToMoidfy,
