@@ -2,6 +2,14 @@
 <div class="taskDetails">
   <form class="task-detail-form" #inputForm="ngForm">
     <mat-form-field class="task-detail-form-field">
+      <mat-label>Project</mat-label>
+      <mat-select [(ngModel)]="selectedProjectId" name = "projectName">
+        @for (project of allProjects; track project) {
+        <mat-option [value]="project._id">{{project.projectName}}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="task-detail-form-field">
       <mat-label>Task Name</mat-label>
       <input matInput name="taskName" [disabled]="false" [(ngModel)]="newTask.name">
     </mat-form-field>  

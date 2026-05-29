@@ -99,6 +99,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
   private filterTasksBySelectedProject(): void {
     this.filteredTasks = [];
     this.filteredTasks = this.allTasks.filter((task) => task.project._id == this.selectedProjectId);
+    this.selectedTask = this.filteredTasks[0];
   }
 
   private updateMainTaskList(): void {
@@ -126,14 +127,15 @@ export class TaskParentComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         res[0].forEach((element: any) => {
           this.allTasks.push(new TaskDTO(element));
-        });
-        this.selectedTask = this.allTasks[0];
+        });        
 
         res[1].forEach((element: any) => {
           this.allProjects.push(new ProjectDTO(element));
         });
+
         this.selectedProject = this.allProjects[0];
         this.selectedProjectId = this.selectedProject._id;
+
         this.filterTasksBySelectedProject();
       },
       error: (err) => {
@@ -201,9 +203,11 @@ export class TaskParentComponent implements OnInit, OnDestroy {
       data: {
         title: 'Enter Details About Your New Task.',
         subtitle: 'Make Sure To Enter All The Details Correctly.',
+        operation: operation,
         taskToCloneOrAdd:
           operation == 'Clone' ? this.selectedTask : new TaskDTO(),
         allUsers: this.allUsers,
+        allProjects: this.allProjects,
       },
     });
 

@@ -15,6 +15,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSelectModule } from '@angular/material/select';
 import { UserDTO } from '../../models/UserDTO';
+import { ProjectDTO } from '../../models/ProjectDTO';
 
 @Component({
   selector: 'app-add-edit-task-dialog',
@@ -41,7 +42,13 @@ export class AddEditTaskDialogComponent {
 
   public allUsers: UserDTO[] = [];
 
+  public allProjects: ProjectDTO[] = [];
+
   public selectedUserId: number = -1;
+
+  public selectedProjectId: number = -1;
+
+  public operation: string = "Add";
 
   constructor(
     private dialogRef: MatDialogRef<AddEditTaskDialogComponent>,
@@ -49,7 +56,16 @@ export class AddEditTaskDialogComponent {
   ) {
     this.newTask = new TaskDTO(this.data.taskToCloneOrAdd);
     this.allUsers = JSON.parse(JSON.stringify(this.data.allUsers));
-    this.selectedUserId = this.allUsers[0]._id;
+    this.allProjects = JSON.parse(JSON.stringify(this.data.allProjects));
+    this.operation = JSON.parse(JSON.stringify(this.data.operation));
+    if(this.operation == "Add"){
+      this.selectedUserId = this.allUsers[0]._id;
+      this.selectedProjectId = this.allProjects[0]._id;
+    }
+    else{
+      this.selectedUserId = this.newTask.user._id;
+      this.selectedProjectId = this.newTask.project._id;
+    }
   }
 
   public canSave(): boolean {
@@ -62,6 +78,7 @@ export class AddEditTaskDialogComponent {
 
   public onConfirm(): void {    
     this.newTask.user = new UserDTO(this.allUsers.find((user) => user._id == this.selectedUserId));
+    this.newTask.project = new ProjectDTO(this.allProjects.find((project) => project._id == this.selectedProjectId));
     this.dialogRef.close(this.newTask);
   }
 }
