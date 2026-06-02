@@ -16,6 +16,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSelectModule } from '@angular/material/select';
 import { UserDTO } from '../../models/UserDTO';
 import { ProjectDTO } from '../../models/ProjectDTO';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-add-edit-task-dialog',
@@ -33,6 +34,7 @@ import { ProjectDTO } from '../../models/ProjectDTO';
     MatDatepickerModule,
     MatNativeDateModule,
     MatSelectModule,
+    MatButtonModule,
   ],
   templateUrl: './add-edit-task-dialog.component.html',
   styleUrl: './add-edit-task-dialog.component.css',
@@ -48,7 +50,9 @@ export class AddEditTaskDialogComponent {
 
   public selectedProjectId: number = -1;
 
-  public operation: string = "Add";
+  public operation: string = 'Add';
+
+  public selectedDate: string = '';
 
   constructor(
     private dialogRef: MatDialogRef<AddEditTaskDialogComponent>,
@@ -58,14 +62,19 @@ export class AddEditTaskDialogComponent {
     this.allUsers = JSON.parse(JSON.stringify(this.data.allUsers));
     this.allProjects = JSON.parse(JSON.stringify(this.data.allProjects));
     this.operation = JSON.parse(JSON.stringify(this.data.operation));
-    if(this.operation == "Add"){
+    if (this.operation == 'Add') {
       this.selectedUserId = this.allUsers[0]._id;
       this.selectedProjectId = this.allProjects[0]._id;
-    }
-    else{
+    } else {
       this.selectedUserId = this.newTask.user._id;
       this.selectedProjectId = this.newTask.project._id;
     }
+    if (this.newTask.deadline) {
+      this.newTask.deadline = new Date(this.newTask.deadline);
+    }
+
+    console.log(this.newTask.deadline);
+    console.log(this.newTask.deadline instanceof Date);
   }
 
   public canSave(): boolean {
@@ -76,9 +85,13 @@ export class AddEditTaskDialogComponent {
     this.dialogRef.close();
   }
 
-  public onConfirm(): void {    
-    this.newTask.user = new UserDTO(this.allUsers.find((user) => user._id == this.selectedUserId));
-    this.newTask.project = new ProjectDTO(this.allProjects.find((project) => project._id == this.selectedProjectId));
+  public onConfirm(): void {
+    this.newTask.user = new UserDTO(
+      this.allUsers.find((user) => user._id == this.selectedUserId),
+    );
+    this.newTask.project = new ProjectDTO(
+      this.allProjects.find((project) => project._id == this.selectedProjectId),
+    );
     this.dialogRef.close(this.newTask);
   }
 }

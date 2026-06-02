@@ -15,6 +15,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSelectModule } from '@angular/material/select';
 import { UserDTO } from '../../models/UserDTO';
 import { ProjectDTO } from '../../models/ProjectDTO';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-add-clone-project-dialog',
@@ -32,6 +33,7 @@ import { ProjectDTO } from '../../models/ProjectDTO';
     MatDatepickerModule,
     MatNativeDateModule,
     MatSelectModule,
+    MatButtonModule
   ],   
   templateUrl: './add-clone-project-dialog.component.html',
   styleUrl: './add-clone-project-dialog.component.css'

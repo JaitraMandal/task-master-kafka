@@ -6,6 +6,7 @@ export class ProjectDTO {
   projectName: string; 
   description: string; 
   deadline: Date;
+  color?: string;
 
   constructor(obj?: any) {
     obj = obj || {};

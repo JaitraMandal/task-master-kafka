@@ -1,14 +1,59 @@
 <div class="mainBody">
   <div class="options">
-    <div class="projectSelector">
-      <mat-form-field appearance="outline" color="accent">
-        <mat-label>Select A Project</mat-label>
-        <mat-select [(ngModel)]="selectedProjectId" name="projectName" (selectionChange)="onProjectOptionSelected($event)">
-          @for (project of allProjects; track project) {
-          <mat-option [value]="project._id">{{project.projectName}}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+    <div class="projectSelector" (keydown)="onProjectSelectorKeydown($event)">
+      <div class="custom-project-select" [class.open]="projectDropdownOpen" (clickOutside)="closeProjectDropdown()">
+        <button class="project-trigger" (click)="toggleProjectDropdown()" type="button" aria-haspopup="listbox" [attr.aria-expanded]="projectDropdownOpen">
+          <span class="project-trigger-dot" [style.background]="selectedProject?.color || '#ff8800'"></span>
+          <span class="project-trigger-name">{{ selectedProject?.projectName || 'Select A Project' }}</span>
+          <span class="project-trigger-count" *ngIf="selectedProject">
+            {{ getTaskCountForProject(selectedProject._id) }} tasks
+          </span>
+          <svg class="project-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="project-dropdown" *ngIf="projectDropdownOpen" role="listbox">
+          <div class="project-search-wrapper">
+            <svg class="project-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              #projectSearchInput
+              class="project-search"
+              type="text"
+              placeholder="Search projects…"
+              [(ngModel)]="projectSearchQuery"
+              name="projectSearch"
+              (input)="onProjectSearchInput()"
+              autocomplete="off"
+            />
+            <button class="project-search-clear" *ngIf="projectSearchQuery" (click)="clearProjectSearch()" type="button">✕</button>
+          </div>
+
+          <div class="project-list" role="listbox">
+            <ng-container *ngIf="filteredProjectOptions.length > 0; else noProjectResults">
+              <button
+                *ngFor="let project of filteredProjectOptions"
+                class="project-option"
+                [class.active]="project._id === selectedProjectId"
+                (click)="selectProject(project)"
+                role="option"
+                [attr.aria-selected]="project._id === selectedProjectId"
+                type="button"
+              >
+                <span class="project-option-dot" [style.background]="project.color || '#ff8800'"></span>
+                <span class="project-option-name">{{ project.projectName }}</span>
+                <span class="project-option-badge">{{ getTaskCountForProject(project._id) }}</span>
+              </button>
+            </ng-container>
+            <ng-template #noProjectResults>
+              <div class="project-empty">No projects match "{{ projectSearchQuery }}"</div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="buttonLine">
       <button mat-raised-button class="create-btn" [disabled]="allowUpdate"

@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AddEditTaskDialogComponent } from '../../dialogs/add-edit-task-dialog/add-edit-task-dialog.component';
 import { MatDialog, MatDialogActions } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -49,10 +49,16 @@ export class TaskParentComponent implements OnInit, OnDestroy {
   public allTasksFromWebservice: TaskDTO[] = [];
   public filteredTasks: TaskDTO[] = [];
 
-  
   public allProjects: ProjectDTO[] = [];
   public selectedProject: ProjectDTO = new ProjectDTO();
   public selectedProjectId: number = -1;
+
+  // Project selector dropdown state
+  public projectDropdownOpen: boolean = false;
+  public projectSearchQuery: string = '';
+  public filteredProjectOptions: ProjectDTO[] = [];
+
+  @ViewChild('projectSearchInput') projectSearchInput!: ElementRef<HTMLInputElement>;
 
   public allUsers: UserDTO[] = [];
   public selectedTask: TaskDTO = new TaskDTO();
@@ -96,6 +102,59 @@ export class TaskParentComponent implements OnInit, OnDestroy {
     this.filterTasksBySelectedProject();
   }
 
+  // --- Custom project selector methods ---
+
+  public toggleProjectDropdown(): void {
+    this.projectDropdownOpen = !this.projectDropdownOpen;
+    if (this.projectDropdownOpen) {
+      this.filteredProjectOptions = [...this.allProjects];
+      this.projectSearchQuery = '';
+      setTimeout(() => this.projectSearchInput?.nativeElement?.focus(), 50);
+    }
+  }
+
+  public closeProjectDropdown(): void {
+    this.projectDropdownOpen = false;
+    this.projectSearchQuery = '';
+  }
+
+  public selectProject(project: ProjectDTO): void {
+    this.selectedProject = project;
+    this.selectedProjectId = project._id;
+    this.projectDropdownOpen = false;
+    this.projectSearchQuery = '';
+    this.filterTasksBySelectedProject();
+  }
+
+  public onProjectSearchInput(): void {
+    const q = this.projectSearchQuery.toLowerCase();
+    this.filteredProjectOptions = this.allProjects.filter((p) =>
+      p.projectName.toLowerCase().includes(q)
+    );
+  }
+
+  public clearProjectSearch(): void {
+    this.projectSearchQuery = '';
+    this.filteredProjectOptions = [...this.allProjects];
+    this.projectSearchInput?.nativeElement?.focus();
+  }
+
+  public getTaskCountForProject(projectId: number): number {
+    return this.allTasks.filter((t) => t.project._id === projectId).length;
+  }
+
+  public onProjectSelectorKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') this.closeProjectDropdown();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.custom-project-select')) {
+      this.closeProjectDropdown();
+    }
+  }
+
   private filterTasksBySelectedProject(): void {
     this.filteredTasks = [];
     this.filteredTasks = this.allTasks.filter((task) => task.project._id == this.selectedProjectId);
@@ -135,6 +194,7 @@ export class TaskParentComponent implements OnInit, OnDestroy {
 
         this.selectedProject = this.allProjects[0];
         this.selectedProjectId = this.selectedProject._id;
+        this.filteredProjectOptions = [...this.allProjects];
 
         this.filterTasksBySelectedProject();
       },
