@@ -10,8 +10,9 @@ const connectDB = require('./db');
 const authRouter = require('./routes/authRouter');
 const taskRouter = require('./routes/taskRouter');
 const mailRouter = require('./routes/mailRouter');
-const projectRouter = require('./routes/projectRouter')
+const projectRouter = require('./routes/projectRouter');
 
+const { CreateAdmin } = require('./kafka/kafkaAdmin');
 
 const { initWebSocketServer } = require("./websocket/websocket");
 
@@ -37,13 +38,27 @@ const server = http.createServer(app);
 
 initWebSocketServer(server);
 
-server.listen(PORT, async () =>{
+server.listen(PORT, async () => {
   console.log(`Server started successfully on ${PORT}`);
 
-  try{
-  
-  }
-  catch(err){
+  try {       
+    let brokers = ["localhost:9092"];
+    let topics = [
+      {
+        topic: "mail-events",
+        numPartitions: 1,
+        replicationFactor: 1,
+      },
+      {
+        topic: "task-events",
+        numPartitions: 1,
+        replicationFactor: 1,
+      },
+    ];   
+
+    CreateAdmin(brokers, topics);
+
+  } catch (err) {
     console.error(err);
     process.exit(1); // crash early if Kafka is unreachable
   }
