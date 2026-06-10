@@ -10,7 +10,7 @@
 }
 
 .projectList {
-  border-right: 1px solid #ff8800;
+  border-right: 1px solid #2179b7;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -23,7 +23,7 @@
   height: fit-content;
   width: 30vh;
   margin: 10px;
-  background: #ff7700;
+  background: #2179b7;
   color: #dbecea;
 }
 
@@ -56,13 +56,13 @@
   width: 10px;
   margin-right: 5px;
   background: rgb(238, 248, 238) !important;
-  color: #ff6600 !important;
+  color: #2179b7 !important;
 }
 
 .buttonLine {
   display: flex;
   flex-direction: row;
-  background: #ff961fea;
+  background: #003f5c;
   justify-content: flex-end;
   align-items: center;
 }

@@ -9,7 +9,7 @@
   width: 100%;
   justify-content: space-between;
   flex-direction: row;
-  background: #ff961fea;
+  background: #003f5c;
   align-items: center;     
 }
 
@@ -170,12 +170,12 @@
 }
 
 .project-option:hover {
-  background: #fff4e8;
+  background: #c3e6ff;
 }
 
 .project-option.active {
-  background: #fff0e0;
-  color: #e06000;
+  background: #c3e6ff;
+  color: #2179b7;
   font-weight: 600;
 }
 
@@ -195,13 +195,13 @@
   background: #f2f2f2;
   border-radius: 10px;
   padding: 1px 7px;
-  color: #888;
+  color: #2179b7;
   font-weight: 500;
 }
 
 .project-option.active .project-option-badge {
-  background: #ffd8a8;
-  color: #c05000;
+  background: #91bfe0;
+  color: #2179b7;
 }
 
 .project-empty {
@@ -218,7 +218,7 @@
 }
 
 .taskList {
-  border-right: 1px solid #ff8800;
+  border-right: 1px solid #2179b7;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -231,7 +231,7 @@
   height: fit-content;
   width: 30vh;
   margin: 10px;
-  background: #ff7700;
+  background: #2179b7;
   color: #dbecea;
 }
 
@@ -264,7 +264,7 @@
   width: 10px;
   margin-right: 5px;
   background: rgb(238, 248, 238) !important;
-  color: #ff6600 !important;
+  color: #2179b7 !important;
 }
 
 .buttonLine {
@@ -296,5 +296,5 @@
 .selected {
   animation: pulse-animation 1.5s infinite;
   /* Optional: make the div stand out more */
-  border-color: #ffe602;
+  border-color: #2179b7;
 }
