@@ -12,9 +12,6 @@ const taskRouter = require('./routes/taskRouter');
 const mailRouter = require('./routes/mailRouter');
 const projectRouter = require('./routes/projectRouter')
 
-//rabbit mq consumer
-const { ConsumeMessage } = require('./rabbitMQ/mailConsumer');
-const { ConsumeTaskMessage } = require("./rabbitMQ/taskConsumer");
 
 const { initWebSocketServer } = require("./websocket/websocket");
 
@@ -44,11 +41,10 @@ server.listen(PORT, async () =>{
   console.log(`Server started successfully on ${PORT}`);
 
   try{
-    ConsumeMessage();
-    ConsumeTaskMessage();
+  
   }
   catch(err){
-    console.error('❌ RabbitMQ consumer failed to start:', err);
-    process.exit(1); // crash early if RabbitMQ is unreachable
+    console.error(err);
+    process.exit(1); // crash early if Kafka is unreachable
   }
 });

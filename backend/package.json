@@ -1,15 +1,14 @@
 {
   "name": "task-master-backend",
   "version": "1.0.0",
-  "description": "backend for the taskmaster app container both rabbit and main backend",
+  "description": "backend for the taskmaster app container both kafka and main backend",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "amqplib": "^1.0.3",
+  "dependencies": {    
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",

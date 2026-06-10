@@ -2,7 +2,6 @@ const { default: mongoose } = require("mongoose");
 const Task = require("../models/Task");
 const User = require("../models/User");
 
-const { SendTaskToExchange } = require("../rabbitMQ/taskProducer");
 const TaskDTO = require("../DTOs/TaskDTO");
 
 exports.GetAllTasks = async (req, res) => {
@@ -36,8 +35,7 @@ exports.AddTask = async (req, res) => {
       deadline: newTask.deadline,
     });
 
-    await newTaskToCreate.save();
-    SendTaskToExchange(newTaskToCreate);
+    await newTaskToCreate.save();   
     res.status(200).json(newTaskToCreate);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -64,8 +62,7 @@ exports.ModifyTask = async (req, res) => {
     );
 
     if (!modifiedTask) res.status(404).json({ message: "Task not found!" });
-    else {
-      SendTaskToExchange(modifiedTask);
+    else {      
       res.status(200).json(modifiedTask);
     }
   } catch (error) {
@@ -82,8 +79,7 @@ exports.DeleteTaskByTaskId = async (req, res) => {
       return res.status(404).json(false);
     } else {
       await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) => {        
-        taskToDeleteDTO.description = "deleteThisOne";
-        SendTaskToExchange(taskToDeleteDTO);
+        taskToDeleteDTO.description = "deleteThisOne";        
         res.status(200).json(deletedItem != null);
       });
     }
