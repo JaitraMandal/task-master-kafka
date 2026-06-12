@@ -1,27 +1,28 @@
 const { Kafka } = require("kafkajs") ;
 
-async function CreateAdmin(brokers, topics, waitForLeaders = true, connectionTimeout = 3000, requestTimeout = 25000, clientId = "topic-admin") {
+async function createAdmin(brokers, topics, waitForLeaders = true, connectionTimeout = 3000, requestTimeout = 30000, clientId = "topic-admin") {
   
   const kafka = new Kafka({
     clientId: clientId,
     brokers: brokers,
     connectionTimeout: connectionTimeout, 
-    requestTimeout: requestTimeout,  
+    requestTimeout: requestTimeout  
   });
 
   const admin = kafka.admin();
-  await admin.connect();
 
-  await admin.createTopics({
-    topics: topics,
-    waitForLeaders: waitForLeaders,
-  }).then(result => {
+  try {
+    await admin.connect();
+    const result = await admin.createTopics({ topics: topics, waitForLeaders: waitForLeaders });
     result
       ? console.log("Topics created successfully.")
       : console.log("Topics already exist, skipping.");
-    });
-  
-  await admin.disconnect();
+  } catch (err) {
+    console.error("Kafka admin error:", err.message);
+    throw err;
+  } finally {
+    await admin.disconnect();
+  }
 };
 
-module.exports = { CreateAdmin  } ;
+module.exports = { createAdmin  } ;

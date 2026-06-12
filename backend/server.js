@@ -12,7 +12,7 @@ const taskRouter = require('./routes/taskRouter');
 const mailRouter = require('./routes/mailRouter');
 const projectRouter = require('./routes/projectRouter');
 
-const { CreateAdmin } = require('./kafka/kafkaAdmin');
+const { createAdmin } = require('./kafka/kafkaAdmin');
 
 const { initWebSocketServer } = require("./websocket/websocket");
 
@@ -56,7 +56,7 @@ server.listen(PORT, async () => {
       },
     ];   
 
-    CreateAdmin(brokers, topics);
+    await createAdmin(brokers, topics);  
 
   } catch (err) {
     console.error(err);
