@@ -1,7 +1,7 @@
 const { Kafka } = require("kafkajs");
 const MailInfoDTO  = require('../DTOs/MailInfoDTO');
 
-async function produceMail(brokers, topic, mailContents, connectionTimeout = 3000, requestTimeout = 30000, clientId = "mail-producer") {
+async function ProduceMail(brokers, topic, mailContents, connectionTimeout = 3000, requestTimeout = 30000, clientId = "mail-producer") {
   try{
     const kafka = new Kafka({
       clientId: clientId,
@@ -26,9 +26,7 @@ async function produceMail(brokers, topic, mailContents, connectionTimeout = 300
           value: JSON.stringify(mailToBeSent)
         },
         ],
-      });
-
-      console.log("Mail sent to the Broker:", mailToBeSent);
+      });     
     }
     catch(error){
       console.error("Unable to send mail to the Broker: ", error.message);
@@ -42,4 +40,4 @@ async function produceMail(brokers, topic, mailContents, connectionTimeout = 300
   }
 }
 
-module.exports =  { produceMail };
+module.exports =  { ProduceMail };

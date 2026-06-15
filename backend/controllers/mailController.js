@@ -1,6 +1,6 @@
 
 const MailInfoDTO = require('../DTOs/MailInfoDTO');
-const { produceMail } = require("../kafka/kafkaMailProducer")
+const { ProduceMail } = require("../kafka/kafkaMailProducer")
 
 exports.SendMessage = async (req, res) => {
   try {
@@ -9,7 +9,7 @@ exports.SendMessage = async (req, res) => {
       let brokers = ["localhost:9092"];
       let topic = "mail-events";
 
-      await produceMail(brokers, topic, mailObj);
+      await ProduceMail(brokers, topic, mailObj);
       res.status(200).json(mailObj);
     }
   } catch (error) {

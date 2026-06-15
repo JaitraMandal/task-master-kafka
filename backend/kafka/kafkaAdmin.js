@@ -1,6 +1,6 @@
 const { Kafka } = require("kafkajs") ;
 
-async function createAdmin(brokers, topics, waitForLeaders = true, connectionTimeout = 3000, requestTimeout = 30000, clientId = "topic-admin") {
+async function CreateAdmin(brokers, topics, waitForLeaders = true, connectionTimeout = 3000, requestTimeout = 30000, clientId = "topic-admin") {
   
   const kafka = new Kafka({
     clientId: clientId,
@@ -25,4 +25,4 @@ async function createAdmin(brokers, topics, waitForLeaders = true, connectionTim
   }
 };
 
-module.exports = { createAdmin  } ;
+module.exports = { CreateAdmin  } ;
