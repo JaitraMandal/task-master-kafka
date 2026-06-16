@@ -4,6 +4,11 @@ const User = require("../models/User");
 
 const TaskDTO = require("../DTOs/TaskDTO");
 
+const { ProduceTask } = require('../kafka/kafkaTaskProducer')
+
+const brokers = ["localhost:9092"];
+const topic = "task-events";
+
 exports.GetAllTasks = async (req, res) => {
   try {
     const allTasks = await Task.find().populate("user").populate("project");
@@ -36,6 +41,7 @@ exports.AddTask = async (req, res) => {
     });
 
     await newTaskToCreate.save();   
+    ProduceTask(brokers, topic, newTaskToCreate);
     res.status(200).json(newTaskToCreate);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -63,6 +69,7 @@ exports.ModifyTask = async (req, res) => {
 
     if (!modifiedTask) res.status(404).json({ message: "Task not found!" });
     else {      
+      ProduceTask(brokers, topic, modifiedTask);
       res.status(200).json(modifiedTask);
     }
   } catch (error) {
@@ -79,7 +86,8 @@ exports.DeleteTaskByTaskId = async (req, res) => {
       return res.status(404).json(false);
     } else {
       await Task.deleteOne({ _id: idTobeDeleted }).then((deletedItem) => {        
-        taskToDeleteDTO.description = "deleteThisOne";        
+        taskToDeleteDTO.description = "deleteThisOne";     
+        ProduceTask(brokers, topic, taskToDeleteDTO);
         res.status(200).json(deletedItem != null);
       });
     }

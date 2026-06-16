@@ -14,6 +14,7 @@ const projectRouter = require('./routes/projectRouter');
 
 const { CreateAdmin } = require('./kafka/kafkaAdmin');
 const { ConsumeMail } = require('./kafka/kafkaMailConsumer');
+const { ConsumeTask } = require('./kafka/kafkaTaskConsumer');
 
 const { initWebSocketServer } = require("./websocket/websocket");
 
@@ -60,6 +61,7 @@ server.listen(PORT, async () => {
     await CreateAdmin(brokers, topics);  
 
     ConsumeMail(brokers, topics[0]);
+    ConsumeTask(brokers, topics[1]);
 
   } catch (err) {
     console.error(err);
