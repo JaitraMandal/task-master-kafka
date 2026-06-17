@@ -2,7 +2,11 @@ const express = require('express');
 
 const taskController = require('../controllers/taskController');
 
+const verifyToken = require("../middleware/authMiddleware");
+
 const router = express.Router();
+
+router.use(verifyToken);
 
 router.get('/GetAllTasks', taskController.GetAllTasks);
 
