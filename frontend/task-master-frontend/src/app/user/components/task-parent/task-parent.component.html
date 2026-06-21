@@ -3,8 +3,8 @@
     <div class="projectSelector" (keydown)="onProjectSelectorKeydown($event)">
       <div class="custom-project-select" [class.open]="projectDropdownOpen" (clickOutside)="closeProjectDropdown()">
         <button class="project-trigger" (click)="toggleProjectDropdown()" type="button" aria-haspopup="listbox" [attr.aria-expanded]="projectDropdownOpen">
-          <span class="project-trigger-dot" [style.background]="selectedProject?.color || '#2179b7'"></span>
-          <span class="project-trigger-name">{{ selectedProject?.projectName || 'Select A Project' }}</span>
+          <span class="project-trigger-dot" [style.background]="selectedProject.color || '#2179b7'"></span>
+          <span class="project-trigger-name">{{ selectedProject.projectName || 'Select A Project' }}</span>
           <span class="project-trigger-count" *ngIf="selectedProject">
             {{ getTaskCountForProject(selectedProject._id) }} tasks
           </span>

@@ -1,1 +1,28 @@
-<p>login works!</p>
+<div class="mainBody">
+  <mat-card class="mat-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Register/Login</mat-card-title>
+      <br>
+      <mat-card-subtitle>Fill out your details</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <br>      
+      <mat-form-field appearance="outline">
+        <mat-label>Username</mat-label>
+        <input matInput [(ngModel)]="username" />
+      </mat-form-field>
+      <br>
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" [(ngModel)]="password" />
+      </mat-form-field>
+
+      <p class="error" *ngIf="errorMessage">{{errorMessage}}</p>
+      
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="loginUser()">Login</button>
+      <button mat-button (click)="registerUser()">Register</button>
+    </mat-card-actions>
+  </mat-card>
+</div>
