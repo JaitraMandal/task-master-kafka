@@ -13,3 +13,11 @@
   font: caption;
   color: #f1f1f1;
 }
+
+::ng-deep button.logout-btn {
+  height: 30px;
+  width: 10px;
+  margin-right: 5px;
+  background: rgb(238, 248, 238) !important;
+  color: #2179b7 !important;
+}

@@ -1,10 +1,8 @@
 <div class="mainHeader">
-  <div class="navElement"
-    *ngFor="let element of navElements">
-    <a
-      [routerLink]="element.routeString"      
-    >
+  <div class="navElement" *ngFor="let element of navElements">
+    <a [routerLink]="element.routeString">
       {{element.routeLabel}}
     </a>
   </div>
-</div>    
+  <button mat-raised-button class="logout-btn" *ngIf="checkLoginStatus()" (click)="logoutUser()">Logout</button>
+</div>
