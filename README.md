@@ -14,19 +14,22 @@ A full-stack **MEAN** (MongoDB, Express, Angular, Node.js) task management appli
 - [Project Structure](#project-structure)
   - [Backend](#backend-folder)
   - [Frontend](#frontend-folder)
+- [Authentication](#authentication)
 - [API Reference](#api-reference)
 - [Kafka Topics](#kafka-topics)
 - [Data Models](#data-models)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
+- [Frontend Routes](#frontend-routes)
 - [Known Limitations & TODOs](#known-limitations--todos)
 
 ---
 
 ## Overview
 
-Task Master is a project and task management application where users can:
+Task Master is a project and task management application where authenticated users can:
 
+- Register and log in with a **JWT-based auth flow** (passwords hashed with bcrypt)
 - Create, update, and delete **Tasks** with statuses (`Created`, `In Progress`, `Finished`)
 - Organise tasks under **Projects** with deadlines
 - Receive **real-time task updates** via a WebSocket connection (powered by Kafka consumers)
@@ -40,12 +43,17 @@ Task Master is a project and task management application where users can:
 ┌─────────────────────────────────────────────────────────┐
 │                    Angular Frontend (4200)               │
 │  Components ─► Services ─► HTTP API  ─► Backend         │
-│                         └─► WebSocket (ws://3000)        │
+│         (JWT attached       └─► WebSocket (ws://3000)    │
+│          via interceptor)                                │
 └────────────────────────────┬────────────────────────────┘
-                             │ HTTP / WebSocket
+                             │ HTTP (Bearer token) / WebSocket
 ┌────────────────────────────▼────────────────────────────┐
 │                  Express Backend (3000)                  │
 │                                                          │
+│  /Api/Auth (public)                                      │
+│  /Api/Task, /Api/Project (JWT-protected via middleware)  │
+│  /Api/Mail (public)                                       │
+│                     │                                    │
 │  REST Routes ─► Controllers ─► MongoDB (Mongoose)        │
 │                     │                                    │
 │                     ▼                                    │
@@ -70,6 +78,8 @@ Task Master is a project and task management application where users can:
 
 **Real-time flow:** When a task is created or modified, the controller publishes an event to Kafka's `task-events` topic. The `kafkaTaskConsumer` picks it up and broadcasts it to all connected WebSocket clients, so the Angular UI updates instantly without polling.
 
+**Auth flow:** On login/register, the backend issues a signed JWT which the Angular `AuthService` stores in `localStorage`. An `authInterceptor` automatically attaches it as a `Bearer` token to every outbound HTTP request, and an `authGuard` blocks navigation to protected routes (`/tasks`, `/projects`, `/contact-us`) if the token is missing or expired. On the backend, a `verifyToken` middleware guards all `/Api/Task` and `/Api/Project` routes — `/Api/Auth` and `/Api/Mail` remain open by design. The WebSocket channel itself is **not** token-checked (see [Known Limitations](#known-limitations--todos)).
+
 ---
 
 ## Tech Stack
@@ -79,6 +89,7 @@ Task Master is a project and task management application where users can:
 | Frontend | Angular 18, Angular Material, RxJS |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB (via Mongoose 9) |
+| Auth | JWT (`jsonwebtoken`), password hashing (`bcryptjs`) |
 | Messaging | Apache Kafka (KafkaJS 2) |
 | Real-time | WebSockets (`ws` library) |
 | Email | Nodemailer (Gmail SMTP) |
@@ -111,16 +122,19 @@ task-master-kafka/
 │   │   └── MailInfoDTO.js      # Contact form payload (firstName, lastName, email, description)
 │   │
 │   ├── controllers/            # Request handlers
-│   │   ├── authController.js   # GetAllUsers, RegisterUser (stub), LoginUser (stub)
+│   │   ├── authController.js   # GetAllUsers, RegisterUser, LoginUser — bcrypt hash + JWT issue
 │   │   ├── projectController.js# GetAllProjects, AddProject, ModifyProject, DeleteProject
 │   │   ├── taskController.js   # GetAllTasks, AddTask, ModifyTask, DeleteTask + Kafka produce
 │   │   └── mailController.js   # SendMessage — publishes to mail-events Kafka topic
 │   │
+│   ├── middleware/
+│   │   └── authMiddleware.js   # verifyToken — validates Bearer JWT, attaches req.userId
+│   │
 │   ├── routes/                 # Express routers
-│   │   ├── authRouter.js       # /Api/Auth/*
-│   │   ├── taskRouter.js       # /Api/Task/*
-│   │   ├── projectRouter.js    # /Api/Project/*
-│   │   └── mailRouter.js       # /Api/Mail/*
+│   │   ├── authRouter.js       # /Api/Auth/*        (public)
+│   │   ├── taskRouter.js       # /Api/Task/*        (protected — verifyToken)
+│   │   ├── projectRouter.js    # /Api/Project/*     (protected — verifyToken)
+│   │   └── mailRouter.js       # /Api/Mail/*        (public)
 │   │
 │   ├── kafka/                  # Kafka producers, consumers, and admin
 │   │   ├── kafkaAdmin.js       # Creates topics on startup (mail-events, task-events)
@@ -151,9 +165,10 @@ task-master-kafka/
                 ├── framework/          # Public-facing / shell components
                 │   ├── components/
                 │   │   ├── home-page/      # Landing page
-                │   │   ├── about-us/       # About page
-                │   │   ├── contact-us/     # Contact form (triggers Kafka mail pipeline)
-                │   │   ├── header/         # Navigation header
+                │   │   ├── about-us/       # About page (only fully public page besides login)
+                │   │   ├── contact-us/     # Contact form (route-guarded; triggers Kafka mail pipeline)
+                │   │   ├── login/          # Login + register form (single component, toggled)
+                │   │   ├── header/         # Navigation header (shows login state, logout)
                 │   │   ├── footer/         # Footer
                 │   │   └── not-found/      # 404 page
                 │   └── services/
@@ -168,6 +183,12 @@ task-master-kafka/
                     │   ├── add-edit-task-dialog/    # Create / edit a task
                     │   └── add-clone-project-dialog/# Create / clone a project
                     │
+                    ├── guards/
+                    │   └── auth.guard.ts       # CanActivate guard — redirects to /login if not authenticated
+                    │
+                    ├── interceptors/
+                    │   └── auth.interceptor.ts # Attaches Bearer token to outgoing HTTP requests
+                    │
                     ├── models/                 # TypeScript DTOs (mirror backend DTOs)
                     │   ├── TaskDTO.ts
                     │   ├── UserDTO.ts
@@ -178,7 +199,7 @@ task-master-kafka/
                     │   └── TaskStateEnum.ts    # Mirrors backend TaskEnum
                     │
                     └── services/
-                        ├── auth.service.ts     # HTTP calls to /Api/Auth
+                        ├── auth.service.ts     # Login/register/logout, token storage, isLoggedIn()
                         ├── task.service.ts     # HTTP calls to /Api/Task
                         ├── project.service.ts  # HTTP calls to /Api/Project
                         └── websocket.service.ts# WebSocket client (ws://localhost:3000)
@@ -186,19 +207,40 @@ task-master-kafka/
 
 ---
 
+## Authentication
+
+Task Master uses stateless JWT authentication.
+
+**Backend**
+- `POST /Api/Auth/RegisterUser` hashes the password with `bcryptjs` (cost factor 8), creates the user, and returns `{ token, user }`.
+- `POST /Api/Auth/LoginUser` verifies the password with `bcrypt.compare`, and returns the same `{ token, user }` shape on success.
+- Tokens are signed with `JWT_SECRET` and expire after `JWT_EXPIRES_IN` (defaults to `1h`).
+- `authMiddleware.js` (`verifyToken`) reads the `Authorization: Bearer <token>` header, verifies it, and attaches `req.userId` on success. It's mounted on the whole router for `/Api/Task` and `/Api/Project` via `router.use(verifyToken)`.
+- `/Api/Auth` and `/Api/Mail` are intentionally left open — you need to be able to log in and contact support without already having a token.
+
+**Frontend**
+- `AuthService` stores `token` and `user` in `localStorage` after a successful login/register, and exposes `isLoggedIn()` (checks the JWT `exp` claim client-side).
+- `authInterceptor` attaches the stored token to every outgoing HTTP request automatically.
+- `authGuard` (a `CanActivateFn`) protects the `tasks`, `projects`, and `contact-us` routes, redirecting to `/login` if there's no valid token.
+- The single `LoginComponent` (under `framework/components/login`) handles both sign-in and registration.
+
+**Not yet covered:** the WebSocket upgrade has no token check — anyone who can reach `ws://localhost:3000` and pass the origin check can receive task broadcasts. See [Known Limitations](#known-limitations--todos).
+
+---
+
 ## API Reference
 
-All routes are prefixed with the base URL `http://localhost:3000`.
+All routes are prefixed with the base URL `http://localhost:3000`. Routes marked 🔒 require a valid `Authorization: Bearer <token>` header.
 
-### Auth — `/Api/Auth`
+### Auth — `/Api/Auth` (public)
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/GetAllUsers` | Fetch all users (with populated projects) |
-| POST | `/RegisterUser` | Register a new user *(stub — not yet implemented)* |
-| POST | `/LoginUser` | Log in *(stub — not yet implemented)* |
+| POST | `/RegisterUser` | Register a new user — returns `{ token, user }` |
+| POST | `/LoginUser` | Log in — returns `{ token, user }` |
 
-### Tasks — `/Api/Task`
+### Tasks — `/Api/Task` 🔒 (all routes protected)
 
 | Method | Endpoint | Body | Description |
 |---|---|---|---|
@@ -209,7 +251,7 @@ All routes are prefixed with the base URL `http://localhost:3000`.
 
 > **Delete convention:** The consumer identifies a deletion when `task.description === "deleteThisOne"`.
 
-### Projects — `/Api/Project`
+### Projects — `/Api/Project` 🔒 (all routes protected)
 
 | Method | Endpoint | Body | Description |
 |---|---|---|---|
@@ -218,7 +260,7 @@ All routes are prefixed with the base URL `http://localhost:3000`.
 | POST | `/ModifyProject` | `{ editedProject: ProjectDTO }` | Update a project |
 | POST | `/DeleteProjectByProjectId` | `{ ProjectId: string }` | Delete a project |
 
-### Mail — `/Api/Mail`
+### Mail — `/Api/Mail` (public)
 
 | Method | Endpoint | Body | Description |
 |---|---|---|---|
@@ -256,9 +298,11 @@ deadline    Date
 ```
 _id         ObjectId
 username    String
-password    String
+password    String      (bcrypt hash, cost factor 8)
 projects    ObjectId[]  → Project[]
 ```
+
+> ⚠️ **Note:** `UserDTO` currently includes the `password` field (the bcrypt hash, not plaintext) and is nested inside `TaskDTO`. This means the hash is present in `GET /Api/Task/GetAllTasks` responses and in every WebSocket task broadcast. It should never reach the client at all — see [Known Limitations](#known-limitations--todos).
 
 ### Project
 
@@ -342,7 +386,7 @@ The Angular app will be available at `http://localhost:4200`.
 
 ## Environment Variables
 
-Create a `.env` file inside the `backend/` directory:
+Create a `.env` file inside the `backend/` directory (note: no `.env.example` is currently checked in — see [Known Limitations](#known-limitations--todos)):
 
 ```env
 # MongoDB connection string
@@ -351,32 +395,43 @@ MONGO_URI=mongodb://localhost:27017/taskmaster
 # Express server port (optional, defaults to 3000)
 PORT=3000
 
+# JWT signing secret and expiry
+JWT_SECRET=replace-with-a-long-random-string
+JWT_EXPIRES_IN=1h
+
 # Gmail credentials for Nodemailer (use an App Password, not your account password)
 ADMIN_MAIL=your-email@gmail.com
 ADMIN_PWD=your-app-password
 ```
 
+> `JWT_SECRET` has no fallback in code — if it's unset, token signing/verification will fail at runtime rather than silently using a default. Always set it.
+
 ---
 
 ## Frontend Routes
 
-| Path | Component | Description |
-|---|---|---|
-| `/` or `/tasks` | `TaskParentComponent` | Task management dashboard |
-| `/projects` | `ProjectParentComponent` | Project management dashboard |
-| `/about-us` | `AboutUsComponent` | About page |
-| `/contact-us` | `ContactUsComponent` | Contact form (triggers email via Kafka) |
-| `/**` | `NotFoundComponent` | 404 fallback |
+| Path | Component | Guarded? | Description |
+|---|---|---|---|
+| `/login` | `LoginComponent` | No | Login + registration form |
+| `/` or `/tasks` | `TaskParentComponent` | Yes — `authGuard` | Task management dashboard |
+| `/projects` | `ProjectParentComponent` | Yes — `authGuard` | Project management dashboard |
+| `/about-us` | `AboutUsComponent` | No | About page |
+| `/contact-us` | `ContactUsComponent` | Yes — `authGuard` | Contact form (triggers email via Kafka) |
+| `/**` | `NotFoundComponent` | No | 404 fallback |
 
-> **Auth guard:** Route guards are scaffolded but not yet active — all routes are currently accessible without login.
+> **Auth guard:** `authGuard` is active and redirects to `/login` whenever `AuthService.isLoggedIn()` returns `false` (no token, or an expired token per the JWT `exp` claim).
 
 ---
 
 ## Known Limitations & TODOs
 
-- **Authentication not implemented** — `RegisterUser` and `LoginUser` controller methods are stubs. Route guards are in place but empty.
-- **No JWT / session management** — all endpoints are currently unprotected.
-- **Hardcoded broker address** — the Kafka broker URL (`localhost:9092`) is hardcoded in `server.js` and the task/mail controllers. This should be moved to environment variables.
-- **WebSocket origin whitelist** — currently only allows `http://localhost:4200`. Update for production deployments.
-- **Delete convention** — task deletions are signalled to the WebSocket consumer using `description === "deleteThisOne"`. A dedicated `eventType` field would be more robust.
-- **No Docker Compose** — a `docker-compose.yml` combining MongoDB, Kafka, the backend, and the frontend would simplify local setup significantly.
+**Resolved since earlier versions of this README:**
+- ~~Authentication not implemented~~ — `RegisterUser`/`LoginUser` are fully implemented with bcrypt + JWT, and `/Api/Task` and `/Api/Project` are now protected by `verifyToken` middleware. The Angular `authGuard` and `authInterceptor` are wired up and active.
+
+**Still open:**
+
+- **WebSocket connections are not authenticated** — the REST API requires a JWT, but the WebSocket upgrade only checks `Origin` against a hardcoded whitelist (`http://localhost:4200`). Anyone who can reach the socket can receive task events.
+- **Hardcoded broker address** — the Kafka broker URL (`localhost:9092`) is hardcoded in `server.js` and the task/mail controllers instead of being read from an environment variable.
+- **No `.env.example`** — there's no template for the required environment variables, so a new contributor has to reverse-engineer them from `db.js`, `authController.js`, and `kafkaMailConsumer.js`. See the [Environment Variables](#environment-variables) section above for the current full list.
+- **No automated tests wired up** — the backend `package.json` has no real `test` script; the frontend has Karma/Jasmine `.spec.ts` files scaffolded by the Angular CLI but largely with default boilerplate.
+- **No Docker Compose, Dockerfiles, or CI/CD config in this repo** — local setup currently means running MongoDB, Kafka, the backend, and the frontend manually as separate processes.
