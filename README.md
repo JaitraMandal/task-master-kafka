@@ -77,7 +77,7 @@ Task Master is a project and task management application where authenticated use
 
 **Real-time flow:** When a task is created or modified, the controller publishes an event to Kafka's `task-events` topic. The `kafkaTaskConsumer` picks it up and broadcasts it to all connected WebSocket clients, so the Angular UI updates instantly without polling.
 
-**Auth flow:** On login/register, the backend issues a signed JWT which the Angular `AuthService` stores in `localStorage`. An `authInterceptor` automatically attaches it as a `Bearer` token to every outbound HTTP request, and an `authGuard` blocks navigation to protected routes (`/tasks`, `/projects`, `/contact-us`) if the token is missing or expired. On the backend, a `verifyToken` middleware guards all `/Api/Task` and `/Api/Project` routes — `/Api/Auth` and `/Api/Mail` remain open by design. The WebSocket channel itself is **not** token-checked (see [Known Limitations](#known-limitations--todos)).
+**Auth flow:** On login/register, the backend issues a signed JWT which the Angular `AuthService` stores in `localStorage`. An `authInterceptor` automatically attaches it as a `Bearer` token to every outbound HTTP request, and an `authGuard` blocks navigation to protected routes (`/tasks`, `/projects`, `/contact-us`) if the token is missing or expired. On the backend, a `verifyToken` middleware guards all `/Api/Task` and `/Api/Project` routes — `/Api/Auth` and `/Api/Mail` remain open by design. 
 
 ---
 
@@ -223,7 +223,6 @@ Task Master uses stateless JWT authentication.
 - `authGuard` (a `CanActivateFn`) protects the `tasks`, `projects`, and `contact-us` routes, redirecting to `/login` if there's no valid token.
 - The single `LoginComponent` (under `framework/components/login`) handles both sign-in and registration.
 
-**Not yet covered:** the WebSocket upgrade has no token check — anyone who can reach `ws://localhost:3000` and pass the origin check can receive task broadcasts. See [Known Limitations](#known-limitations--todos).
 
 ---
 
@@ -300,8 +299,6 @@ username    String
 password    String      (bcrypt hash, cost factor 8)
 projects    ObjectId[]  → Project[]
 ```
-
-> ⚠️ **Note:** `UserDTO` currently includes the `password` field (the bcrypt hash, not plaintext) and is nested inside `TaskDTO`. This means the hash is present in `GET /Api/Task/GetAllTasks` responses and in every WebSocket task broadcast. It should never reach the client at all — see [Known Limitations](#known-limitations--todos).
 
 ### Project
 
@@ -385,7 +382,7 @@ The Angular app will be available at `http://localhost:4200`.
 
 ## Environment Variables
 
-Create a `.env` file inside the `backend/` directory (note: no `.env.example` is currently checked in — see [Known Limitations](#known-limitations--todos)):
+Create a `.env` file inside the `backend/` directory:
 
 ```env
 # MongoDB connection string
