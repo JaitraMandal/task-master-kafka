@@ -44,7 +44,7 @@ server.listen(PORT, async () => {
   console.log(`Server started successfully on ${PORT}`);
 
   try {       
-    let brokers = ["localhost:9092"];
+    let brokers = [process.env.KAFKA_BROKER_URL];
     let topics = [
       {
         topic: "mail-events",

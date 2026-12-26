@@ -6,7 +6,7 @@ const TaskDTO = require("../DTOs/TaskDTO");
 
 const { ProduceTask } = require('../kafka/kafkaTaskProducer')
 
-const brokers = ["localhost:9092"];
+const brokers = [process.env.KAFKA_BROKER_URL];
 const topic = "task-events";
 
 exports.GetAllTasks = async (req, res) => {

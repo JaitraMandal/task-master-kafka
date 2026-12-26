@@ -6,7 +6,7 @@ exports.SendMessage = async (req, res) => {
   try {
     const mailObj = new MailInfoDTO(req.body.mailInfo);
     if (mailObj != null || mailObj != undefined) {
-      let brokers = ["localhost:9092"];
+      let brokers = [process.env.KAFKA_BROKER_URL];
       let topic = "mail-events";
 
       await ProduceMail(brokers, topic, mailObj);

@@ -420,18 +420,3 @@ ADMIN_PWD=your-app-password
 | `/**` | `NotFoundComponent` | No | 404 fallback |
 
 > **Auth guard:** `authGuard` is active and redirects to `/login` whenever `AuthService.isLoggedIn()` returns `false` (no token, or an expired token per the JWT `exp` claim).
-
----
-
-## Known Limitations & TODOs
-
-**Resolved since earlier versions of this README:**
-- ~~Authentication not implemented~~ — `RegisterUser`/`LoginUser` are fully implemented with bcrypt + JWT, and `/Api/Task` and `/Api/Project` are now protected by `verifyToken` middleware. The Angular `authGuard` and `authInterceptor` are wired up and active.
-
-**Still open:**
-
-- **WebSocket connections are not authenticated** — the REST API requires a JWT, but the WebSocket upgrade only checks `Origin` against a hardcoded whitelist (`http://localhost:4200`). Anyone who can reach the socket can receive task events.
-- **Hardcoded broker address** — the Kafka broker URL (`localhost:9092`) is hardcoded in `server.js` and the task/mail controllers instead of being read from an environment variable.
-- **No `.env.example`** — there's no template for the required environment variables, so a new contributor has to reverse-engineer them from `db.js`, `authController.js`, and `kafkaMailConsumer.js`. See the [Environment Variables](#environment-variables) section above for the current full list.
-- **No automated tests wired up** — the backend `package.json` has no real `test` script; the frontend has Karma/Jasmine `.spec.ts` files scaffolded by the Angular CLI but largely with default boilerplate.
-- **No Docker Compose, Dockerfiles, or CI/CD config in this repo** — local setup currently means running MongoDB, Kafka, the backend, and the frontend manually as separate processes.
