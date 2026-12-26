@@ -21,7 +21,6 @@ A full-stack **MEAN** (MongoDB, Express, Angular, Node.js) task management appli
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Frontend Routes](#frontend-routes)
-- [Known Limitations & TODOs](#known-limitations--todos)
 
 ---
 
