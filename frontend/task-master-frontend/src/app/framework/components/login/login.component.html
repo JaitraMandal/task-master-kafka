@@ -21,8 +21,8 @@
       
     </mat-card-content>
     <mat-card-actions>
-      <button mat-raised-button color="primary" (click)="loginUser()">Login</button>
-      <button mat-button (click)="registerUser()">Register</button>
+      <button mat-raised-button color="primary" (click)="loginUser()" [disabled]="checkDisable()">Login</button>
+      <button mat-button (click)="registerUser()" [disabled]="checkDisable()">Register</button>
     </mat-card-actions>
   </mat-card>
 </div>

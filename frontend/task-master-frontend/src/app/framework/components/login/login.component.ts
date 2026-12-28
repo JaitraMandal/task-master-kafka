@@ -53,4 +53,8 @@ export class LoginComponent {
       error: (err) => ( this.errorMessage = err.error?.message ?? "Registration Failed!")
     });  
   }
+
+  public checkDisable(): boolean {
+    return this.username.length == 0 || this.password.length == 0;
+  }
 }
